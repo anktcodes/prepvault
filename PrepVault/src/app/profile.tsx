@@ -42,14 +42,19 @@ export default function ProfileScreen() {
           .eq("id", user.id)
           .single();
 
-        if (profileData) {
+        if (profileData && (profileData.full_name || profileData.avatar_url)) {
           setProfile(profileData);
         } else {
-          // Fallback to auth user metadata if profile row isn't created yet
           setProfile({
-            full_name: user.user_metadata?.full_name || "PrepVault User",
+            full_name:
+              user.user_metadata?.full_name ||
+              user.user_metadata?.name ||
+              "PrepVault User",
             email: user.email || "",
-            avatar_url: user.user_metadata?.avatar_url || null,
+            avatar_url:
+              user.user_metadata?.avatar_url ||
+              user.user_metadata?.picture ||
+              null,
           });
         }
 
@@ -244,7 +249,7 @@ export default function ProfileScreen() {
         </Pressable>
         <Pressable
           style={styles.navItem}
-          onPress={() => Alert.alert("Support", "Support contact coming soon.")}
+          onPress={() => router.push("/support")}
         >
           <Ionicons name="help-circle-outline" size={24} color="#64748b" />
           <Text style={styles.navText}>Support</Text>

@@ -2,12 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  View,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ScreenProtection from "../components/ScreenProtection";
@@ -135,7 +134,7 @@ export default function HomeScreen() {
         </Pressable>
         <Pressable
           style={styles.navItem}
-          onPress={() => Alert.alert("Support", "Support contact coming soon.")}
+          onPress={() => router.push("/support")}
         >
           <Ionicons name="help-circle-outline" size={24} color="#64748b" />
           <Text style={styles.navText}>Support</Text>
