@@ -12,7 +12,6 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import ScreenProtection from "../components/ScreenProtection";
 import { supabase } from "../lib/supabase";
 
 type UserProfile = {
@@ -84,7 +83,6 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <ScreenProtection />
 
       {/* Top Header */}
       <View style={styles.headerContainer}>

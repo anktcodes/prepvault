@@ -9,7 +9,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
-import ScreenProtection from './ScreenProtection';
 import { PDF_FILES, PdfFolder } from '../constants/pdfFiles';
 
 type Props = {
@@ -23,7 +22,6 @@ export default function PdfFolderScreen({ folder, title }: Props) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScreenProtection />
 
       <View style={styles.main}>
         <Pressable onPress={() => router.back()}>
