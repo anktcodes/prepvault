@@ -1,11 +1,5 @@
+import PdfFolderScreen from "../../components/PdfFolderScreen";
 
-import PdfFolderScreen from '../../components/PdfFolderScreen';
-
-export default function Year2022() {
-  return (
-    <PdfFolderScreen
-      folder="2022"
-      title="2022 PYQ Papers"
-    />
-  );
+export default function Page2022() {
+  return <PdfFolderScreen title="CUET PG 2022 Papers" folderPath="pyq/2022" />;
 }

@@ -1,11 +1,5 @@
+import PdfFolderScreen from "../../components/PdfFolderScreen";
 
-import PdfFolderScreen from '../../components/PdfFolderScreen';
-
-export default function Maths() {
-  return (
-    <PdfFolderScreen
-      folder="maths"
-      title="Maths PYQs"
-    />
-  );
+export default function MathsTopics() {
+  return <PdfFolderScreen title="Maths Tests" folderPath="topicwise/maths" />;
 }

@@ -1,11 +1,7 @@
+import PdfFolderScreen from "../../components/PdfFolderScreen";
 
-import PdfFolderScreen from '../../components/PdfFolderScreen';
-
-export default function Reasoning() {
+export default function ReasoningTopics() {
   return (
-    <PdfFolderScreen
-      folder="reasoning"
-      title="Reasoning PYQs"
-    />
+    <PdfFolderScreen title="Reasoning Tests" folderPath="topicwise/reasoning" />
   );
 }

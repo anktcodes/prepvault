@@ -1,58 +1,94 @@
-
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import {
-  View,
-  Text,
-  StyleSheet,
+  ActivityIndicator,
+  FlatList,
   Pressable,
-} from 'react-native';
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { fetchFilesFromFolder, type StorageFile } from "../lib/storage";
 
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-
-import ScreenProtection from './ScreenProtection';
-import { PDF_FILES, PdfFolder } from '../constants/pdfFiles';
-
-type Props = {
-  folder: PdfFolder;
+interface PdfFolderScreenProps {
   title: string;
-};
+  folderPath: string; // e.g., "pyq/2022" or "topicwise/computer"
+}
 
-export default function PdfFolderScreen({ folder, title }: Props) {
+export default function PdfFolderScreen({
+  title,
+  folderPath,
+}: PdfFolderScreenProps) {
   const router = useRouter();
-  const files = PDF_FILES[folder];
+  const [files, setFiles] = useState<StorageFile[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadFiles() {
+      try {
+        const results = await fetchFilesFromFolder(folderPath);
+        setFiles(results);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadFiles();
+  }, [folderPath]);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScreenProtection />
-
-      <View style={styles.main}>
-        <Pressable onPress={() => router.back()}>
-          <Text style={styles.back}>‹ Back</Text>
+    <SafeAreaView style={styles.container} edges={["top"]}>
+      {/* Header */}
+      <View style={styles.header}>
+        <Pressable onPress={() => router.back()} style={styles.backButton}>
+          <Ionicons name="arrow-back" size={22} color="#ffffff" />
         </Pressable>
+        <Text style={styles.headerTitle}>{title}</Text>
+      </View>
 
-        <Text style={styles.heading}>{title}</Text>
-
-        <View style={styles.list}>
-          {files.map((pdf) => (
+      {/* Content */}
+      {loading ? (
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color="#2563eb" />
+          <Text style={styles.loadingText}>Loading PDFs from storage...</Text>
+        </View>
+      ) : files.length === 0 ? (
+        <View style={styles.center}>
+          <Ionicons name="folder-open-outline" size={48} color="#94a3b8" />
+          <Text style={styles.emptyTitle}>No PDFs found</Text>
+          <Text style={styles.emptySubtitle}>
+            Upload PDF files to &quot;pdf-library/{folderPath}&quot; in your
+            Supabase Storage.
+          </Text>
+        </View>
+      ) : (
+        <FlatList
+          data={files}
+          keyExtractor={(item) => item.name}
+          contentContainerStyle={styles.list}
+          renderItem={({ item }) => (
             <Pressable
-              key={pdf.name}
-              style={styles.file}
+              style={styles.card}
               onPress={() =>
                 router.push({
-                  pathname: '/reader',
-                  params: {
-                    folder,
-                    file: pdf.name,
-                  },
+                  pathname: "/reader",
+                  params: { url: item.url, title: item.title },
                 })
               }
             >
-              <Text style={styles.icon}>📄</Text>
-              <Text style={styles.fileName}>{pdf.name}</Text>
+              <View style={styles.iconBox}>
+                <Ionicons name="document-text" size={22} color="#2563eb" />
+              </View>
+              <View style={styles.textGroup}>
+                <Text style={styles.cardTitle}>{item.title}</Text>
+                <Text style={styles.cardSubtitle}>PDF Document</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
             </Pressable>
-          ))}
-        </View>
-      </View>
+          )}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -60,48 +96,87 @@ export default function PdfFolderScreen({ folder, title }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: "#f8fafc",
   },
-
-  main: {
-    padding: 24,
-    gap: 24,
-  },
-
-  back: {
-    fontSize: 16,
-    color: '#2563eb',
-    fontWeight: '600',
-  },
-
-  heading: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#1e293b',
-  },
-
-  list: {
-    gap: 12,
-  },
-
-  file: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#ffffff',
-    padding: 18,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
+  header: {
+    backgroundColor: "#1e1b4b",
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    flexDirection: "row",
+    alignItems: "center",
     gap: 14,
   },
-
-  icon: {
-    fontSize: 25,
+  backButton: {
+    padding: 4,
   },
-
-  fileName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#334155',
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#ffffff",
+    flex: 1,
+  },
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 30,
+    gap: 10,
+  },
+  loadingText: {
+    color: "#64748b",
+    fontSize: 14,
+    marginTop: 8,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#1e293b",
+    marginTop: 8,
+  },
+  emptySubtitle: {
+    fontSize: 13,
+    color: "#64748b",
+    textAlign: "center",
+    lineHeight: 18,
+  },
+  list: {
+    padding: 20,
+    gap: 12,
+  },
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#ffffff",
+    padding: 16,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    gap: 14,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  iconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: "#eff6ff",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  textGroup: {
+    flex: 1,
+    gap: 2,
+  },
+  cardTitle: {
+    fontSize: 15,
+    fontWeight: "bold",
+    color: "#1e293b",
+  },
+  cardSubtitle: {
+    fontSize: 12,
+    color: "#64748b",
   },
 });

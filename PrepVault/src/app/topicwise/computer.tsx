@@ -1,11 +1,10 @@
+import PdfFolderScreen from "../../components/PdfFolderScreen";
 
-import PdfFolderScreen from '../../components/PdfFolderScreen';
-
-export default function Computer() {
+export default function ComputerTopics() {
   return (
     <PdfFolderScreen
-      folder="computer"
-      title="Computer PYQs"
+      title="Computer Science Tests"
+      folderPath="topicwise/computer"
     />
   );
 }
