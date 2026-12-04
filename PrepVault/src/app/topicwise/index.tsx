@@ -8,6 +8,7 @@ import {
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import ScreenProtection from '../../components/ScreenProtection';
 
 const subjects = ['Maths', 'Computer', 'Reasoning'] as const;
 
@@ -22,6 +23,7 @@ export default function TopicwiseIndex() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <ScreenProtection />
 
       <View style={styles.main}>
         <Pressable onPress={() => router.back()}>

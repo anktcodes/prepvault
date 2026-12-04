@@ -8,6 +8,7 @@ import {
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import ScreenProtection from '../../components/ScreenProtection';
 
 const years = ['2026', '2025', '2024', '2023', '2022'] as const;
 
@@ -24,6 +25,7 @@ export default function PyqIndex() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <ScreenProtection />
 
       <View style={styles.main}>
         <Pressable onPress={() => router.back()}>

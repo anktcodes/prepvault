@@ -12,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import ScreenProtection from "../components/ScreenProtection";
 import { supabase } from "../lib/supabase";
 
 WebBrowser.maybeCompleteAuthSession();
@@ -82,6 +83,7 @@ export default function LoginScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <StatusBar barStyle="light-content" />
+      <ScreenProtection />
 
       {/* Top Indigo Hero Brand Section */}
       <View style={styles.heroSection}>
