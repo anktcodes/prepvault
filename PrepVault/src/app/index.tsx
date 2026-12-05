@@ -8,15 +8,17 @@ import { supabase } from "../lib/supabase";
 export default function HomeScreen() {
   const router = useRouter();
   const [userName, setUserName] = useState<string>("user");
+  const [isPaid, setIsPaid] = useState<boolean>(false);
 
   useEffect(() => {
-    async function fetchUserName() {
+    async function fetchUserData() {
       try {
         const {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user) return;
 
+        // Fetch user profile name
         const { data: profile } = await supabase
           .from("profiles")
           .select("full_name")
@@ -24,17 +26,27 @@ export default function HomeScreen() {
           .single();
 
         if (profile?.full_name) {
-          // Extract first name or use full name
           const firstName = profile.full_name.split(" ")[0];
           setUserName(firstName);
         } else if (user.user_metadata?.full_name) {
           setUserName(user.user_metadata.full_name.split(" ")[0]);
         }
+
+        // Fetch payment access status
+        const { data: accessData } = await supabase
+          .from("user_access")
+          .select("is_paid")
+          .eq("user_id", user.id)
+          .single();
+
+        if (accessData) {
+          setIsPaid(accessData.is_paid);
+        }
       } catch (error) {
-        console.error("Error fetching user name:", error);
+        console.error("Error fetching user data:", error);
       }
     }
-    fetchUserName();
+    fetchUserData();
   }, []);
 
   return (
@@ -58,24 +70,26 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.main}>
-          {/* Unlock / Upgrade Banner Card */}
-          <View style={styles.upgradeCard}>
-            <View style={styles.upgradeTextContainer}>
-              <Text style={styles.upgradeTitle}>Unlock everything</Text>
-              <Text style={styles.upgradeSubtitle}>
-                One payment. Includes papers and tests added later.
-              </Text>
+          {/* Unlock / Upgrade Banner Card (Hidden if user is paid/premium) */}
+          {!isPaid && (
+            <View style={styles.upgradeCard}>
+              <View style={styles.upgradeTextContainer}>
+                <Text style={styles.upgradeTitle}>Unlock everything</Text>
+                <Text style={styles.upgradeSubtitle}>
+                  One payment. Includes papers and tests added later.
+                </Text>
+              </View>
+              <View style={styles.priceRow}>
+                <Text style={styles.priceText}>₹99</Text>
+                <Pressable
+                  style={styles.unlockButton}
+                  onPress={() => router.push("/upgrade")}
+                >
+                  <Text style={styles.unlockButtonText}>Unlock</Text>
+                </Pressable>
+              </View>
             </View>
-            <View style={styles.priceRow}>
-              <Text style={styles.priceText}>₹99</Text>
-              <Pressable
-                style={styles.unlockButton}
-                onPress={() => router.push("/upgrade")}
-              >
-                <Text style={styles.unlockButtonText}>Unlock</Text>
-              </Pressable>
-            </View>
-          </View>
+          )}
 
           {/* Section Header with Premium Label */}
           <View style={styles.sectionHeaderContainer}>
