@@ -1,15 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import ScreenProtection from "../components/ScreenProtection";
 import { supabase } from "../lib/supabase";
 
 export default function HomeScreen() {
@@ -46,8 +39,6 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <ScreenProtection />
-
       {/* Top Header */}
       <View style={styles.headerContainer}>
         <View style={styles.headerTopRow}>

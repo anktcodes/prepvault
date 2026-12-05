@@ -2,17 +2,16 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-    Alert,
-    Image,
-    Modal,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  Alert,
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import ScreenProtection from "../components/ScreenProtection";
 import { supabase } from "../lib/supabase";
 
 type UserProfile = {
@@ -84,8 +83,6 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <ScreenProtection />
-
       {/* Top Header */}
       <View style={styles.headerContainer}>
         <Text style={styles.headerTitle}>My Profile</Text>

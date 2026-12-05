@@ -1,23 +1,16 @@
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-} from 'react-native';
+import { useRouter } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import ScreenProtection from '../../components/ScreenProtection';
-
-const years = ['2026', '2025', '2024', '2023', '2022'] as const;
+const years = ["2026", "2025", "2024", "2023", "2022"] as const;
 
 const routes = {
-  '2026': '/pyq/2026',
-  '2025': '/pyq/2025',
-  '2024': '/pyq/2024',
-  '2023': '/pyq/2023',
-  '2022': '/pyq/2022',
+  "2026": "/pyq/2026",
+  "2025": "/pyq/2025",
+  "2024": "/pyq/2024",
+  "2023": "/pyq/2023",
+  "2022": "/pyq/2022",
 } as const;
 
 export default function PyqIndex() {
@@ -25,8 +18,6 @@ export default function PyqIndex() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScreenProtection />
-
       <View style={styles.main}>
         <Pressable onPress={() => router.back()}>
           <Text style={styles.back}>‹ Back</Text>
@@ -51,7 +42,7 @@ export default function PyqIndex() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: "#f8fafc",
   },
 
   main: {
@@ -61,26 +52,26 @@ const styles = StyleSheet.create({
 
   back: {
     fontSize: 16,
-    color: '#2563eb',
+    color: "#2563eb",
   },
 
   heading: {
     fontSize: 24,
-    fontWeight: 'bold',
-    color: '#1e293b',
+    fontWeight: "bold",
+    color: "#1e293b",
   },
 
   item: {
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     padding: 18,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: "#e2e8f0",
   },
 
   itemText: {
     fontSize: 17,
-    fontWeight: '600',
-    color: '#334155',
+    fontWeight: "600",
+    color: "#334155",
   },
 });

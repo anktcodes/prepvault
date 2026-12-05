@@ -2,18 +2,17 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    Linking,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  ActivityIndicator,
+  Alert,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import ScreenProtection from "../components/ScreenProtection";
 import { supabase } from "../lib/supabase";
 
 export default function SupportScreen() {
@@ -70,8 +69,6 @@ export default function SupportScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <ScreenProtection />
-
       {/* Top Header */}
       <View style={styles.headerContainer}>
         <Text style={styles.headerTitle}>Help & Support</Text>
