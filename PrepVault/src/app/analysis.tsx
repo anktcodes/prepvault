@@ -14,6 +14,11 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../components/BottomNav";
 import {
+  buildBookmarkKey,
+  getBookmarks,
+  toggleBookmark,
+} from "../lib/bookmarks";
+import {
   deleteMockAttempt,
   getMockAttempts,
   type MockAttemptRecord,
@@ -53,14 +58,19 @@ export default function TestsAnalysisScreen() {
   const [selectedAttempt, setSelectedAttempt] =
     useState<MockAttemptRecord | null>(null);
   const [questionFilter, setQuestionFilter] = useState<QuestionFilter>("all");
+  const [bookmarkKeys, setBookmarkKeys] = useState<Set<string>>(new Set());
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
       async function load() {
-        const list = await getMockAttempts();
+        const [list, savedBookmarks] = await Promise.all([
+          getMockAttempts(),
+          getBookmarks(),
+        ]);
         if (!active) return;
         setAttempts(list);
+        setBookmarkKeys(new Set(savedBookmarks.map((b) => b.key)));
         if (params.attemptId) {
           const match = list.find((a) => a.id === params.attemptId);
           if (match) {
@@ -74,6 +84,24 @@ export default function TestsAnalysisScreen() {
       };
     }, [params.attemptId]),
   );
+
+  async function handleToggleBookmark(
+    attempt: MockAttemptRecord,
+    q: MockAttemptRecord["questionResults"][number],
+  ) {
+    const { list } = await toggleBookmark({
+      testType: attempt.testType,
+      year: attempt.year,
+      questionNumber: q.questionNumber,
+      section: q.section,
+      selectedOption: q.selectedOption,
+      correctOption: q.correctOption,
+      selectedOptionText: q.selectedOptionText,
+      correctOptionText: q.correctOptionText,
+      isCorrect: q.isCorrect,
+    });
+    setBookmarkKeys(new Set(list.map((b) => b.key)));
+  }
 
   const aggregate = useMemo(() => {
     if (attempts.length === 0) return null;
@@ -169,10 +197,37 @@ export default function TestsAnalysisScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Tests Analysis</Text>
-        <Text style={styles.headerSubtitle}>
-          Complete breakdown of your mock test attempts
-        </Text>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={styles.headerTitle}>Tests Analysis</Text>
+            <Text style={styles.headerSubtitle}>
+              Complete breakdown of your mock test attempts
+            </Text>
+          </View>
+          <Pressable
+            onPress={() => router.push("/bookmarks" as any)}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 6,
+              backgroundColor: "rgba(255,255,255,0.14)",
+              paddingHorizontal: 12,
+              paddingVertical: 8,
+              borderRadius: 20,
+            }}
+          >
+            <Ionicons name="bookmark" size={15} color="#fbbf24" />
+            <Text style={{ color: "#ffffff", fontSize: 12, fontWeight: "700" }}>
+              Saved ({bookmarkKeys.size})
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       <ScrollView
@@ -497,6 +552,13 @@ export default function TestsAnalysisScreen() {
                           ? "+4"
                           : "-1";
 
+                    const bKey = buildBookmarkKey(
+                      selectedAttempt.testType,
+                      selectedAttempt.year,
+                      q.questionNumber,
+                    );
+                    const isBookmarked = bookmarkKeys.has(bKey);
+
                     return (
                       <View key={q.questionNumber} style={styles.qRow}>
                         <View style={styles.qLeft}>
@@ -515,16 +577,47 @@ export default function TestsAnalysisScreen() {
                           </Text>
                         </View>
                         <View
-                          style={[
-                            styles.qBadge,
-                            { backgroundColor: statusBg },
-                          ]}
+                          style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: 8,
+                          }}
                         >
-                          <Text
-                            style={[styles.qBadgeText, { color: statusColor }]}
+                          <Pressable
+                            onPress={() =>
+                              handleToggleBookmark(selectedAttempt, q)
+                            }
+                            hitSlop={8}
+                            style={{ padding: 4 }}
+                            accessibilityLabel={
+                              isBookmarked
+                                ? "Remove bookmark"
+                                : "Bookmark question"
+                            }
                           >
-                            {statusText}
-                          </Text>
+                            <Ionicons
+                              name={
+                                isBookmarked ? "bookmark" : "bookmark-outline"
+                              }
+                              size={20}
+                              color={isBookmarked ? "#f59e0b" : "#94a3b8"}
+                            />
+                          </Pressable>
+                          <View
+                            style={[
+                              styles.qBadge,
+                              { backgroundColor: statusBg },
+                            ]}
+                          >
+                            <Text
+                              style={[
+                                styles.qBadgeText,
+                                { color: statusColor },
+                              ]}
+                            >
+                              {statusText}
+                            </Text>
+                          </View>
                         </View>
                       </View>
                     );

@@ -1,4 +1,10 @@
-export type MockTestYear = "2026_A" | "2026_B" | "2025" | "2024" | "2023" | "2022";
+export type MockTestYear =
+  | "2026_A"
+  | "2026_B"
+  | "2025"
+  | "2024"
+  | "2023"
+  | "2022";
 
 export interface MockQuestion {
   id: number;
@@ -462,11 +468,9 @@ const ASSET_MAPS: Record<MockTestYear, Record<number, any>> = {
 
 const ANSWER_KEYS: Record<MockTestYear, number[]> = {
   "2026_A": [
-    0, 1, 2, 2, 0, 0, 1, 0, 0, 2, 1, 0, 0, 1, 0,
-    3, 2, 0, 1, 0, 0, 3, 1, 0, 1, 1, 2, 0, 3, 2,
-    0, 1, 2, 3, 3, 3, 3, 0, 2, 2, 2, 0, 1, 3, 1,
-    0, 0, 2, 0, 3, 1, 1, 0, 1, 1, 3, 3, 1, 2, 1,
-    1, 2, 2, 0, 1, 1, 0, 1, 3, 2, 2, 0, 0, 2, 2,
+    0, 1, 2, 2, 0, 0, 1, 0, 0, 2, 1, 0, 0, 1, 0, 3, 2, 0, 1, 0, 0, 3, 1, 0, 1,
+    1, 2, 0, 3, 2, 0, 1, 2, 3, 3, 3, 3, 0, 2, 2, 2, 0, 1, 3, 1, 0, 0, 2, 0, 3,
+    1, 1, 0, 1, 1, 3, 3, 1, 2, 1, 1, 2, 2, 0, 1, 1, 0, 1, 3, 2, 2, 0, 0, 2, 2,
   ],
   "2026_B": [
     1, 2, 3, 3, 1, 1, 1, 1, 2, 0, 0, 3, 3, 0, 3, 0, 2, 3, 1, 1, 0, 1, 0, 0, 2,
@@ -474,42 +478,26 @@ const ANSWER_KEYS: Record<MockTestYear, number[]> = {
     1, 3, 2, 3, 0, 2, 3, 2, 0, 1, 2, 0, 1, 1, 2, 2, 2, 1, 2, 1, 2, 0, 1, 3, 1,
   ],
   "2025": [
-    0, 3, 0, 2, 0, 2, 1, 3, 1, 1, 3, 0, 2, 0, 0,
-    0, 0, 3, 3, 0, 0, 2, 0, 3, 1, 3, 1, 0, 2, 2,
-    0, 2, 0, 2, 3, 1, 0, 1, 1, 0, 3, 0, 2, 2, 1,
-    3, 2, 0, 2, 0, 2, 0, 1, 1, 1, 1, 2, 3, 0, 0,
-    1, 1, 3, 1, 2, 1, 0, 1, 0, 1, 2, 1, 1, 1, 1,
+    0, 3, 0, 2, 0, 2, 1, 3, 1, 1, 3, 0, 2, 0, 0, 0, 0, 3, 3, 0, 0, 2, 0, 3, 1,
+    3, 1, 0, 2, 2, 0, 2, 0, 2, 3, 1, 0, 1, 1, 0, 3, 0, 2, 2, 1, 3, 2, 0, 2, 0,
+    2, 0, 1, 1, 1, 1, 2, 3, 0, 0, 1, 1, 3, 1, 2, 1, 0, 1, 0, 1, 2, 1, 1, 1, 1,
   ],
   "2024": [
-    1, 1, 3, 1, 2, 1, 1, 1, 0, 1, 2, 3, 2, 2, 1,
-    0, 0, 0, 2, 1, 2, 2, 3, 0, 0, 0, 2, 1, 1, 2,
-    2, 1, 1, 1, 3, 0, 2, 0, 2, 2, 3, 3, 2, 1, 0,
-    3, 1, 2, 1, 1, 0, 2, 0, 1, 1, 2, 1, 0, 2, 0,
-    2, 1, 1, 0, 3, 1, 2, 2, 0, 0, 0, 0, 0, 3, 1,
+    1, 1, 3, 1, 2, 1, 1, 1, 0, 1, 2, 3, 2, 2, 1, 0, 0, 0, 2, 1, 2, 2, 3, 0, 0,
+    0, 2, 1, 1, 2, 2, 1, 1, 1, 3, 0, 2, 0, 2, 2, 3, 3, 2, 1, 0, 3, 1, 2, 1, 1,
+    0, 2, 0, 1, 1, 2, 1, 0, 2, 0, 2, 1, 1, 0, 3, 1, 2, 2, 0, 0, 0, 0, 0, 3, 1,
   ],
   "2023": [
-    0, 3, 0, 3, 3, 1, 1, 2, 0, 0,
-    0, 3, 2, 1, 2, 0, 1, 2, 3, 3,
-    0, 0, 2, 2, 0, 1, 2, 1, 0, 0,
-    1, 2, 2, 2, 0, 1, 0, 1, 1, 2,
-    3, 1, 1, 2, 2, 0, 2, 2, 3, 1,
-    0, 1, 2, 1, 0, 1, 1, 2, 1, 0,
-    0, 0, 1, 0, 2, 3, 3, 3, 1, 0,
-    3, 0, 3, 2, 2, 3, 3, 0, 3, 2,
-    3, 0, 0, 1, 2, 0, 2, 3, 1, 3,
-    0, 0, 3, 2, 0, 3, 0, 1, 1, 0,
+    0, 3, 0, 3, 3, 1, 1, 2, 0, 0, 0, 3, 2, 1, 2, 0, 1, 2, 3, 3, 0, 0, 2, 2, 0,
+    1, 2, 1, 0, 0, 1, 2, 2, 2, 0, 1, 0, 1, 1, 2, 3, 1, 1, 2, 2, 0, 2, 2, 3, 1,
+    0, 1, 2, 1, 0, 1, 1, 2, 1, 0, 0, 0, 1, 0, 2, 3, 3, 3, 1, 0, 3, 0, 3, 2, 2,
+    3, 3, 0, 3, 2, 3, 0, 0, 1, 2, 0, 2, 3, 1, 3, 0, 0, 3, 2, 0, 3, 0, 1, 1, 0,
   ],
   "2022": [
-    1, 2, 0, 1, 1, 0, 1, 0, 0, 0,
-    1, 1, 2, 3, 3, 0, 2, 1, 3, 3,
-    0, 1, 3, 0, 2, 2, 2, 1, 3, 1,
-    0, 2, 1, 0, 3, 0, 2, 0, 0, 1,
-    0, 2, 1, 2, 3, 1, 1, 1, 1, 3,
-    0, 2, 2, 1, 3, 3, 2, 1, 1, 2,
-    2, 0, 0, 0, 3, 0, 3, 0, 0, 0,
-    3, 0, 0, 0, 2, 0, 2, 3, 0, 1,
-    3, 2, 1, 2, 0, 1, 0, 1, 2, 2,
-    2, 3, 1, 0, 2, 2, 2, 3, 1, 3,
+    1, 2, 0, 1, 1, 0, 1, 0, 0, 0, 1, 1, 2, 3, 3, 0, 2, 1, 3, 3, 0, 1, 3, 0, 2,
+    2, 2, 1, 3, 1, 0, 2, 1, 0, 3, 0, 2, 0, 0, 1, 0, 2, 1, 2, 3, 1, 1, 1, 1, 3,
+    0, 2, 2, 1, 3, 3, 2, 1, 1, 2, 2, 0, 0, 0, 3, 0, 3, 0, 0, 0, 3, 0, 0, 0, 2,
+    0, 2, 3, 0, 1, 3, 2, 1, 2, 0, 1, 0, 1, 2, 2, 2, 3, 1, 0, 2, 2, 2, 3, 1, 3,
   ],
 };
 
@@ -762,7 +750,12 @@ export const OPTIONS_2026_B: Record<number, string[]> = {
   ],
   65: ["(1) AND", "(2) OR", "(3) NAND", "(4) XOR"],
   66: ["(1) A̅ + B̅", "(2) A̅ · B̅", "(3) A + B", "(4) A · B̅"],
-  67: ["(1) J = 0, K = 1", "(2) J = 1, K = 0", "(3) J = 1, K = 1", "(4) J = 0, K = 0"],
+  67: [
+    "(1) J = 0, K = 1",
+    "(2) J = 1, K = 0",
+    "(3) J = 1, K = 1",
+    "(4) J = 0, K = 0",
+  ],
   68: [
     "(1) Perform Arithmetic operations",
     "(2) Store Binary information",
@@ -851,7 +844,12 @@ export const OPTIONS_2026_A: Record<number, string[]> = {
     "(3) A, B, C, E, D",
     "(4) C, E, A, B, D",
   ],
-  16: ["(1) A and B Only", "(2) B and E Only", "(3) C and B Only", "(4) D Only"],
+  16: [
+    "(1) A and B Only",
+    "(2) B and E Only",
+    "(3) C and B Only",
+    "(4) D Only",
+  ],
   17: [
     "(1) A-I, B-II, C-III, D-IV",
     "(2) A-III, B-I, C-II, D-IV",
@@ -944,12 +942,7 @@ export const OPTIONS_2026_A: Record<number, string[]> = {
     "(3) Data Encryption",
     "(4) Data Correction",
   ],
-  44: [
-    "(1) Decoders",
-    "(2) Multiplexers",
-    "(3) Logic Gates",
-    "(4) Flip flops",
-  ],
+  44: ["(1) Decoders", "(2) Multiplexers", "(3) Logic Gates", "(4) Flip flops"],
   45: [
     "(1) Sequential Circuits",
     "(2) Combinational Circuit",
@@ -1657,12 +1650,7 @@ export const OPTIONS_2024: Record<number, string[]> = {
     "(3) (C), (B), (E), (D), (A).",
     "(4) (C), (B), (D), (E), (A).",
   ],
-  71: [
-    "(1) BC+ AB+ AC'",
-    "(2) BC' + AB + AC'",
-    "(3) (B⊕C)'",
-    "(4) A.BC",
-  ],
+  71: ["(1) BC+ AB+ AC'", "(2) BC' + AB + AC'", "(3) (B⊕C)'", "(4) A.BC"],
   72: ["(1) Half adder", "(2) Full adder", "(3) Multiplexer", "(4) Encoder"],
   73: [
     "(1) Principle of locality of reference.",
@@ -2008,7 +1996,7 @@ export const OPTIONS_2023: Record<number, string[]> = {
 const QUESTION_TEXT_2022: Record<number, string> = {
   1: "Choose the correct sequence of the four phrases to make a meaningful sentence:\nA. Lower our guard and our masks\nB. repeatedly whether the pandemic might finally\nC. be over, many of us are willing to\nD. having asked ourselves",
   2: "Which of the following is a one-word substitute for 'the quality of having a ready insight into things'?",
-  3: "Identify the correct indirect narration for:\nThe lady said to the servant, \"If you don't wash the clothes properly, I will dismiss you\".",
+  3: 'Identify the correct indirect narration for:\nThe lady said to the servant, "If you don\'t wash the clothes properly, I will dismiss you".',
   4: "Pick the plural form of 'matrix'.",
   5: "Choose the correct option for the blank:\nI'm not sure where he is. He ______ out for a walk.",
   6: "Match List I (Animals) with List II (Sound):\nA. Apes — I. howl\nB. Wolves — II. gibber\nC. Lambs — III. squeal\nD. Pigs — IV. bleat",
@@ -2021,7 +2009,7 @@ const QUESTION_TEXT_2022: Record<number, string> = {
   13: "Match List I (FM Radio) with List II (Tagline):\nA. Radio Mirchi — I. Dhoon badal ke toh Dekho\nB. My FM — II. International Indians\nC. Big FM — III. Jio Dil Se\nD. Radio One — IV. ...Sunnewale always Khush",
   14: "Match List I (Author) with List II (Title of the book):\nA. Salman Rushdie — I. The Inheritance of Loss\nB. Arundhati Roy — II. The White Tiger\nC. Kiran Desai — III. The God of Small Things\nD. Aravind Adiga — IV. Midnight's Children",
   15: "Which company manufactured the Ambassador car?",
-  16: "Pointing towards a boy, a girl said, \"He is the son of the daughter of the father of my uncle.\" How is the boy related to the girl?",
+  16: 'Pointing towards a boy, a girl said, "He is the son of the daughter of the father of my uncle." How is the boy related to the girl?',
   17: "If A+B means A is the mother of B; A−B means A is the brother of B; A%B means A is the father of B and A×B means A is the sister of B, which shows P is the maternal uncle of Q?",
   18: "If Z = 52 and ACT = 48, then RAT will be equal to:",
   19: "Find out the correct order of signs so that the equation becomes right:\n8 ÷ 9 = 9 − 81",
@@ -2035,11 +2023,11 @@ const QUESTION_TEXT_2022: Record<number, string> = {
   27: "Correct alphabetical order of: Rumbustious, Rumanian, Rumour, Rumple",
   28: "If 'ORANGE' is coded as 'MTYPEG' in a certain language, how will 'CHILLY' be coded?",
   29: "Choose the odd one out:",
-  30: "Which will be the missing pattern in the visual series? (Triangle/square rotation & inner shading progression)",
+  30: "Which will be the missing pattern in the visual series?",
   31: "If 'MANGO' is coded as 'KCLIM' in a certain language, how will 'SWEETY' be coded?",
   32: "Which word comes first in a dictionary? (Shrub, Shudder, Shroud, Shuttle)",
   33: "Correct alphabetical order of: Sport, Squash, Sporadic, Sprout",
-  34: "What will be the next pattern in the visual series? (Hourglass triangles → diamond → double semicircles → circle with horizontal diameter)",
+  34: "What will be the next pattern in the visual series?",
   35: "Complete the series by filling the missing number:\n2, 5, 14, 57, 284, ?",
   36: "If A = [[cos B, −sin B], [sin B, cos B]], then A + Aᵀ = I for B equals to:",
   37: "The number of 7-digit numbers whose sum of digits equals 10 and formed using digits 1, 2, and 3 only is:",
@@ -2066,7 +2054,7 @@ const QUESTION_TEXT_2022: Record<number, string> = {
   58: "If a⃗, b⃗, c⃗ are unit vectors, then |a⃗ − b⃗|² + |b⃗ − c⃗|² + |c⃗ − a⃗|² does not exceed:",
   59: "The product of two four-bit positive binary numbers 1011 and 0011 is:",
   60: "If a⃗ = î + ĵ + k̂, a⃗·b⃗ = 1 and a⃗ × b⃗ = ĵ − k̂, then b⃗ is equal to:",
-  61: "Venn diagram with two overlapping circles A and B (X = only A, Y = A∩B, Z = only B):\nStatement I: A = (A ∩ B̄) ∪ Y and B = (A ∩ B) ∪ Z\nStatement II: A = X − Y and B = Y + Z",
+  61: "Venn diagram:",
   62: "The simplified form of Boolean expression AB + AB' is:",
   63: "Representation of −11 in sign-and-magnitude (5-bit) is:",
   64: "1001 is 2's complement representation of:",
@@ -2078,7 +2066,7 @@ const QUESTION_TEXT_2022: Record<number, string> = {
   70: "Assertion A: The system x + y + z = 4, 2x − y + 2z = 5, x − 2y − z = −3 has a unique solution.\nReason R: If A is a 3×3 matrix and B is a 3×1 non-zero column matrix, then AX = B has a unique solution if A is non-singular.",
   71: "Statement I: 011010 is 2's complement representation of −37.\nStatement II: 111₍₈₎ is octal representation of 73.",
   72: "Assertion A: Binary information is represented in digital computers in terms of 'zeros' and 'ones'.\nReason R: Digital computers are electronic devices, which operate using electrical voltages.",
-  73: "Venn diagram with two overlapping circles A and B (X = only A, Y = A∩B, Z = only B):\nStatement I: Regions X, Y, Z can be expressed as A ∩ B̄, A ∩ B, and Ā ∩ B respectively.\nStatement II: P(Y) = P(A) − P(X) = P(B) − P(Z)",
+  73: "Venn diagram:",
   74: "Assertion A: Goitre is a common disease in mountainous regions.\nReason R: The diet of the people in mountains lacks Iodine content.",
   75: "Which of the following storage hardware can be used as a back-up device?\nA. HDD  B. ROM  C. RAM  D. Cache  E. Magnetic Tape",
   76: "In a class of 400 students: Maths=250, Physics=150, Chemistry=100, M&P=100, M&C=60, P&C=40, M&P&C=30.\nA. Only Maths = 100\nB. Only Physics = 40\nC. Only Chemistry = 40\nD. None of the three = 70",
@@ -2152,7 +2140,12 @@ export const OPTIONS_2022: Record<number, string[]> = {
     "(3) Comfort seat calling out for frequent entertaining or quality time at home.",
     "(4) Frequent entertaining calls out for comfortable seating or quality time at home.",
   ],
-  8: ["(1) Vituperative", "(2) Vetuperative", "(3) Vituparative", "(4) Vituperetive"],
+  8: [
+    "(1) Vituperative",
+    "(2) Vetuperative",
+    "(3) Vituparative",
+    "(4) Vituperetive",
+  ],
   9: ["(1) Adept", "(2) Adopt", "(3) Adapt", "(4) Admit"],
   10: ["(1) at", "(2) in", "(3) for", "(4) into"],
   11: [
@@ -2203,7 +2196,12 @@ export const OPTIONS_2022: Record<number, string[]> = {
     "(4) Rumple, Rumour, Rumbustious, Rumanian",
   ],
   28: ["(1) AJGNNW", "(2) AJGNJA", "(3) AJKNNW", "(4) AJGOOW"],
-  29: ["(1) Morarji Desai", "(2) V.P. Singh", "(3) Narendra Modi", "(4) Sardar Patel"],
+  29: [
+    "(1) Morarji Desai",
+    "(2) V.P. Singh",
+    "(3) Narendra Modi",
+    "(4) Sardar Patel",
+  ],
   30: ["(1) Figure 1", "(2) Figure 2", "(3) Figure 3", "(4) Figure 4"],
   31: ["(1) QYCGRA", "(2) QYCCRA", "(3) QYGCRA", "(4) YQCGRA"],
   32: ["(1) Shrub", "(2) Shuttle", "(3) Shroud", "(4) Shudder"],
@@ -2234,7 +2232,12 @@ export const OPTIONS_2022: Record<number, string[]> = {
     "(3) Isosceles",
     "(4) Isosceles and right angled",
   ],
-  45: ["(1) h² − ab = 0", "(2) h² + ab = 0", "(3) (a+b)² = h²", "(4) (a+b)² = 4h²"],
+  45: [
+    "(1) h² − ab = 0",
+    "(2) h² + ab = 0",
+    "(3) (a+b)² = h²",
+    "(4) (a+b)² = 4h²",
+  ],
   46: ["(1) 0", "(2) 1", "(3) −1", "(4) 2"],
   47: ["(1) 4", "(2) 2", "(3) 3", "(4) 1"],
   48: ["(1) 45°", "(2) 60°", "(3) cos⁻¹(1/3)", "(4) cos⁻¹(2/7)"],
@@ -2309,12 +2312,7 @@ export const OPTIONS_2022: Record<number, string[]> = {
     "(3) Only A, B and E are true",
     "(4) Only B, C and D are true",
   ],
-  80: [
-    "(1) ∑ |mᵢ − m̄|",
-    "(2) ∑ (mᵢ − m̄)",
-    "(3) ∑ (mᵢ − m̄)²",
-    "(4) ∑ (mᵢ / m̄)",
-  ],
+  80: ["(1) ∑ |mᵢ − m̄|", "(2) ∑ (mᵢ − m̄)", "(3) ∑ (mᵢ − m̄)²", "(4) ∑ (mᵢ / m̄)"],
   81: [
     "(1) Both Statement I and Statement II are correct",
     "(2) Both Statement I and Statement II are incorrect",
@@ -2418,10 +2416,10 @@ function buildMockTest(year: MockTestYear): MockTestConfig {
           ? "Reasoning"
           : "Computer"
         : qNum <= 25
-        ? "Maths"
-        : qNum <= 50
-        ? "Computer"
-        : "Reasoning";
+          ? "Maths"
+          : qNum <= 50
+            ? "Computer"
+            : "Reasoning";
 
       return {
         id: qNum,
