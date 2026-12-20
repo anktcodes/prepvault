@@ -1,7 +1,10 @@
 import PdfFolderScreen from "../../components/PdfFolderScreen";
+import PremiumGate from "../../components/PremiumGate";
 
 export default function ReasoningTopics() {
   return (
-    <PdfFolderScreen title="Reasoning Tests" folderPath="topicwise/reasoning" />
+    <PremiumGate>
+      <PdfFolderScreen title="Reasoning Tests" folderPath="topicwise/reasoning" />
+    </PremiumGate>
   );
 }

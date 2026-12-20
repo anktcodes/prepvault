@@ -1,10 +1,14 @@
 import { Stack } from "expo-router";
-import PremiumGate from "../../components/PremiumGate";
 
 export default function TopicwiseLayout() {
   return (
-    <PremiumGate>
-      <Stack screenOptions={{ headerShown: false }} />
-    </PremiumGate>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        animation: "slide_from_right",
+        animationDuration: 220,
+        gestureEnabled: true,
+      }}
+    />
   );
 }

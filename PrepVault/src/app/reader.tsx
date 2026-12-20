@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useThemedStyles } from "../context/ThemeContext";
 import {
   ActivityIndicator,
   Pressable,
@@ -16,6 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import ScreenProtection from "../components/ScreenProtection";
 
 export default function ReaderScreen() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const { url, title } = useLocalSearchParams<{
     url: string;
@@ -141,7 +143,7 @@ export default function ReaderScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f8fafc",

@@ -1,10 +1,13 @@
 import PdfFolderScreen from "../../components/PdfFolderScreen";
+import PremiumGate from "../../components/PremiumGate";
 
 export default function ComputerTopics() {
   return (
-    <PdfFolderScreen
-      title="Computer Science Tests"
-      folderPath="topicwise/computer"
-    />
+    <PremiumGate>
+      <PdfFolderScreen
+        title="Computer Science Tests"
+        folderPath="topicwise/computer"
+      />
+    </PremiumGate>
   );
 }

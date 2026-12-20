@@ -1,11 +1,21 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useThemedStyles } from "../../context/ThemeContext";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { MOCK_TEST_2026 } from "../../constants/mockTestData";
+import {
+  MOCK_TESTS_BY_YEAR,
+  type MockTestYear,
+} from "../../constants/mockTestData";
 
 export default function MockTestInstructions() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
+  const params = useLocalSearchParams<{ year?: string }>();
+  const year = (
+    params.year && params.year in MOCK_TESTS_BY_YEAR ? params.year : "2026_A"
+  ) as MockTestYear;
+  const mockTest = MOCK_TESTS_BY_YEAR[year];
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
@@ -18,7 +28,7 @@ export default function MockTestInstructions() {
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.card}>
-          <Text style={styles.title}>{MOCK_TEST_2026.title}</Text>
+          <Text style={styles.title}>{mockTest.title}</Text>
           <Text style={styles.subtitle}>
             Please read the instructions carefully before starting your test.
           </Text>
@@ -30,11 +40,11 @@ export default function MockTestInstructions() {
           </Text>
           <View style={styles.bulletList}>
             <Text style={styles.bullet}>
-              • Total Questions: {MOCK_TEST_2026.totalQuestions}
+              • Total Questions: {mockTest.totalQuestions}
             </Text>
             <Text style={styles.bullet}>
-              • Duration: {MOCK_TEST_2026.durationMinutes} Minutes (Timer will
-              keep running continuously)
+              • Duration: {mockTest.durationMinutes} Minutes (Timer will keep
+              running continuously)
             </Text>
             <Text style={styles.bullet}>
               • Correct Answer:{" "}
@@ -52,7 +62,7 @@ export default function MockTestInstructions() {
           </View>
 
           <Text style={styles.sectionHeading}>Syllabus Covered</Text>
-          {MOCK_TEST_2026.syllabus.map((item, idx) => (
+          {mockTest.syllabus.map((item, idx) => (
             <Text key={idx} style={styles.syllabusText}>
               ✓ {item}
             </Text>
@@ -60,7 +70,12 @@ export default function MockTestInstructions() {
 
           <Pressable
             style={styles.startButton}
-            onPress={() => router.push("/mocktest/exam")}
+            onPress={() =>
+              router.push({
+                pathname: "/mocktest/exam" as any,
+                params: { year },
+              })
+            }
           >
             <Text style={styles.startButtonText}>I am ready to begin</Text>
           </Pressable>
@@ -70,7 +85,7 @@ export default function MockTestInstructions() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#f8fafc" },
   header: {
     backgroundColor: "#1e1b4b",

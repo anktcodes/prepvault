@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
-import { ReactNode, useEffect, useState } from "react";
+import { useThemedStyles } from "../context/ThemeContext";
+import { ReactNode } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -8,70 +9,18 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { supabase } from "../lib/supabase";
+import { usePremiumAccess } from "../context/PremiumAccessContext";
 
 interface PremiumGateProps {
   children?: ReactNode;
 }
 
 export default function PremiumGate({ children }: PremiumGateProps) {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
-  const [isPaid, setIsPaid] = useState(false);
+  const { status, refreshPremiumAccess } = usePremiumAccess();
 
-  useEffect(() => {
-    let isMounted = true;
-
-    async function checkAccess() {
-      try {
-        // Safety timeout so loading never hangs forever
-        const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error("Timeout")), 4000),
-        );
-
-        const fetchPromise = (async () => {
-          const {
-            data: { user },
-          } = await supabase.auth.getUser();
-
-          if (!user) return false;
-
-          const { data } = await supabase
-            .from("user_access")
-            .select("is_paid")
-            .eq("user_id", user.id)
-            .single();
-
-          return data ? !!data.is_paid : false;
-        })();
-
-        const paidStatus = await Promise.race([fetchPromise, timeoutPromise]);
-
-        if (isMounted) {
-          setIsPaid(Boolean(paidStatus));
-        }
-      } catch (err) {
-        console.log(
-          "Premium check timeout or error, defaulting to free/unlocked:",
-          err,
-        );
-        // Fallback: if offline or timeout, default to false or true depending on preference
-        if (isMounted) setIsPaid(false);
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    checkAccess();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  if (loading) {
+  if (status === "loading") {
     return (
       <SafeAreaView style={styles.center}>
         <ActivityIndicator size="large" color="#2563eb" />
@@ -82,7 +31,26 @@ export default function PremiumGate({ children }: PremiumGateProps) {
     );
   }
 
-  if (!isPaid) {
+  if (status === "error") {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.card}>
+          <Text style={styles.title}>Could Not Verify Access</Text>
+          <Text style={styles.subtitle}>
+            Please check your internet connection and try again.
+          </Text>
+          <Pressable style={styles.button} onPress={refreshPremiumAccess}>
+            <Text style={styles.buttonText}>Retry</Text>
+          </Pressable>
+          <Pressable style={styles.backButton} onPress={() => router.back()}>
+            <Text style={styles.backButtonText}>Go Back</Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (status !== "paid") {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.card}>
@@ -111,7 +79,7 @@ export default function PremiumGate({ children }: PremiumGateProps) {
   return <>{children}</>;
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f8fafc",

@@ -14,6 +14,19 @@ export type RazorpayPaymentResponse = {
   razorpay_signature: string;
 };
 
+async function extractFunctionError(error: any, fallback: string): Promise<string> {
+  try {
+    if (error?.context && typeof error.context.json === 'function') {
+      const body = await error.context.json();
+      if (body?.error) return String(body.error);
+      if (body?.message) return String(body.message);
+    }
+  } catch {
+    // ignore JSON parse failure and fall back to error.message
+  }
+  return error?.message || fallback;
+}
+
 export async function createPaymentOrder(): Promise<RazorpayOrder> {
   const { data, error } = await supabase.functions.invoke(
     'create-razorpay-order',
@@ -23,7 +36,7 @@ export async function createPaymentOrder(): Promise<RazorpayOrder> {
   );
 
   if (error) {
-    throw new Error(error.message || 'Could not create payment order');
+    throw new Error(await extractFunctionError(error, 'Could not create payment order'));
   }
 
   if (!data?.order_id || !data?.key_id) {
@@ -44,7 +57,7 @@ export async function verifyPayment(
   );
 
   if (error) {
-    throw new Error(error.message || 'Payment verification failed');
+    throw new Error(await extractFunctionError(error, 'Payment verification failed'));
   }
 
   if (!data?.success) {

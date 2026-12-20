@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useThemedStyles } from "../context/ThemeContext";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
@@ -34,6 +35,7 @@ const HIGHLIGHTS = [
 ];
 
 export default function LoginScreen() {
+  const styles = useThemedStyles(baseStyles);
   const [loading, setLoading] = useState(false);
 
   async function signInWithGoogle() {
@@ -159,7 +161,7 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#1e1b4b",

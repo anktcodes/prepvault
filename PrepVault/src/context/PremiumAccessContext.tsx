@@ -13,7 +13,7 @@ type PremiumStatus = "loading" | "paid" | "unpaid" | "error";
 
 type PremiumContextType = {
   status: PremiumStatus;
-  refreshPremiumAccess: () => Promise<void>;
+  refreshPremiumAccess: () => Promise<PremiumStatus>;
 };
 
 const PremiumAccessContext = createContext<PremiumContextType | undefined>(
@@ -29,10 +29,10 @@ type Props = {
 export function PremiumAccessProvider({ userId, enabled, children }: Props) {
   const [status, setStatus] = useState<PremiumStatus>("loading");
 
-  const refreshPremiumAccess = useCallback(async () => {
+  const refreshPremiumAccess = useCallback(async (): Promise<PremiumStatus> => {
     if (!userId || !enabled) {
       setStatus("loading");
-      return;
+      return "loading";
     }
 
     try {
@@ -46,10 +46,14 @@ export function PremiumAccessProvider({ userId, enabled, children }: Props) {
 
       if (error) throw error;
 
-      setStatus(data?.is_paid === true ? "paid" : "unpaid");
+      const nextStatus: PremiumStatus =
+        data?.is_paid === true ? "paid" : "unpaid";
+      setStatus(nextStatus);
+      return nextStatus;
     } catch (error) {
       console.error("Premium access check failed:", error);
       setStatus("error");
+      return "error";
     }
   }, [userId, enabled]);
 

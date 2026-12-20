@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -12,6 +12,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
+import { usePremiumAccess } from "../context/PremiumAccessContext";
+import { useThemedStyles } from "../context/ThemeContext";
 import {
   createPaymentOrder,
   verifyPayment,
@@ -40,7 +42,7 @@ const OFFERINGS = [
     subtitle: "Complete year-wise archive (2022–2026) in one place",
   },
   {
-    title: "15 Topic-Wise Tests",
+    title: "All Topic-Wise PYQ Practice Sets",
     subtitle: "Focused practice on the most important & high-weightage topics",
   },
   {
@@ -114,11 +116,14 @@ checkout.open();
 }
 
 export default function UpgradeScreen() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
+  const { refreshPremiumAccess } = usePremiumAccess();
   const [checkoutHtml, setCheckoutHtml] = useState("");
   const [loading, setLoading] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [completed, setCompleted] = useState(false);
+  const verifyingRef = useRef(false);
 
   async function startPayment() {
     try {
@@ -156,9 +161,12 @@ export default function UpgradeScreen() {
     }
 
     if (result.type === "success") {
+      if (verifyingRef.current) return;
+      verifyingRef.current = true;
       try {
         setVerifying(true);
         await verifyPayment(result.payload);
+        await refreshPremiumAccess();
         setCompleted(true);
         setCheckoutHtml("");
         Alert.alert(
@@ -166,13 +174,26 @@ export default function UpgradeScreen() {
           "Your payment has been verified. Lifetime Premium access is now unlocked!",
         );
       } catch (error) {
-        Alert.alert(
-          "Verification failed",
-          error instanceof Error
-            ? error.message
-            : "Contact support before attempting another payment.",
-        );
+        // Even if the edge function returned an error (e.g. after updating DB or via webhook),
+        // re-check user_access so Premium unlocks immediately if already paid.
+        const latestStatus = await refreshPremiumAccess();
+        setCheckoutHtml("");
+        if (latestStatus === "paid") {
+          setCompleted(true);
+          Alert.alert(
+            "Payment successful",
+            "Lifetime Premium access is now unlocked!",
+          );
+        } else {
+          Alert.alert(
+            "Verification failed",
+            error instanceof Error
+              ? error.message
+              : "Contact support before attempting another payment.",
+          );
+        }
       } finally {
+        verifyingRef.current = false;
         setVerifying(false);
       }
     }
@@ -324,7 +345,7 @@ export default function UpgradeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#f8fafc" },
   headerContainer: {
     backgroundColor: "#1e1b4b",

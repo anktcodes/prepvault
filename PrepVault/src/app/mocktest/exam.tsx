@@ -1,18 +1,26 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useTheme, useThemedStyles } from "../../context/ThemeContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import {
-    Alert,
-    Image,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  Alert,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { MOCK_TEST_2026 } from "../../constants/mockTestData";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  MOCK_TESTS_BY_YEAR,
+  type MockTestYear,
+} from "../../constants/mockTestData";
+import {
+  buildMockAttemptRecord,
+  saveMockAttempt,
+} from "../../lib/mockAnalysis";
 
 type QuestionStatus =
   | "unvisited"
@@ -22,60 +30,124 @@ type QuestionStatus =
   | "review-answered";
 
 export default function MockTestExamScreen() {
+  const styles = useThemedStyles(baseStyles, ["imageWrapper"]);
+  const { colors } = useTheme();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams<{ year?: string }>();
+  const year = (
+    params.year && params.year in MOCK_TESTS_BY_YEAR ? params.year : "2026_A"
+  ) as MockTestYear;
+  const mockTest = MOCK_TESTS_BY_YEAR[year];
+  const timerStorageKey = `mock_test_end_time_${year}`;
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<{ [qId: number]: number }>({});
   const [statuses, setStatuses] = useState<{ [qId: number]: QuestionStatus }>(
     {},
   );
-  const [timeLeft, setTimeLeft] = useState(90 * 60); // 90 minutes in seconds
+  const [timeLeft, setTimeLeft] = useState(mockTest.durationMinutes * 60);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [imageError, setImageError] = useState(false);
 
-  const questions = MOCK_TEST_2026.questions;
+  const questions = mockTest.questions;
   const currentQ = questions[currentIndex];
 
-  // Reset image error state when changing questions
   useEffect(() => {
     setImageError(false);
-  }, [currentIndex]);
+  }, [currentIndex, year]);
 
-  // Persistent wall-clock timer initialization
+  const handleSubmitTest = useCallback(
+    (isAutoSubmit = false) => {
+      AsyncStorage.removeItem(timerStorageKey);
+
+      const durationSecondsUsed = Math.max(
+        0,
+        mockTest.durationMinutes * 60 - timeLeft,
+      );
+      const attempt = buildMockAttemptRecord({
+        testType: "full",
+        year,
+        title: mockTest.title,
+        durationSecondsUsed,
+        questions,
+        answers,
+      });
+      void saveMockAttempt(attempt);
+
+      router.replace({
+        pathname: "/mocktest/result" as any,
+        params: {
+          year,
+          attemptId: attempt.id,
+          autoSubmitted: isAutoSubmit ? "1" : "0",
+          score: attempt.score.toString(),
+          correctCount: attempt.correctCount.toString(),
+          incorrectCount: attempt.incorrectCount.toString(),
+          unattemptedCount: attempt.unattemptedCount.toString(),
+          total: attempt.totalQuestions.toString(),
+        },
+      });
+    },
+    [
+      answers,
+      mockTest.durationMinutes,
+      mockTest.title,
+      questions,
+      router,
+      timeLeft,
+      timerStorageKey,
+      year,
+    ],
+  );
+
+  // Persistent wall-clock timer scoped per mock test year
   useEffect(() => {
+    let interval: ReturnType<typeof setInterval> | undefined;
+    let isCancelled = false;
+
     async function initTimer() {
-      const STORAGE_KEY = "mock_test_end_time";
-      let endTime = await AsyncStorage.getItem(STORAGE_KEY);
+      let endTime = await AsyncStorage.getItem(timerStorageKey);
       const now = Date.now();
 
       if (!endTime) {
-        endTime = (now + 90 * 60 * 1000).toString();
-        await AsyncStorage.setItem(STORAGE_KEY, endTime);
+        endTime = (now + mockTest.durationMinutes * 60 * 1000).toString();
+        await AsyncStorage.setItem(timerStorageKey, endTime);
       }
 
-      const remaining = Math.max(
-        0,
-        Math.floor((parseInt(endTime) - now) / 1000),
-      );
-      setTimeLeft(remaining);
+      const endMs = parseInt(endTime, 10);
+      const remaining = Math.max(0, Math.floor((endMs - now) / 1000));
+      if (!isCancelled) {
+        setTimeLeft(remaining);
+      }
 
-      const interval = setInterval(() => {
-        const left = Math.max(
-          0,
-          Math.floor((parseInt(endTime!) - Date.now()) / 1000),
-        );
-        setTimeLeft(left);
+      if (remaining <= 0) {
+        await AsyncStorage.removeItem(timerStorageKey);
+        if (!isCancelled) handleSubmitTest(true);
+        return;
+      }
+
+      interval = setInterval(() => {
+        const left = Math.max(0, Math.floor((endMs - Date.now()) / 1000));
+        if (!isCancelled) {
+          setTimeLeft(left);
+        }
 
         if (left <= 0) {
-          clearInterval(interval);
-          AsyncStorage.removeItem(STORAGE_KEY);
-          handleSubmitTest(true);
+          if (interval) clearInterval(interval);
+          AsyncStorage.removeItem(timerStorageKey);
+          if (!isCancelled) handleSubmitTest(true);
         }
       }, 1000);
-
-      return () => clearInterval(interval);
     }
+
     initTimer();
-  }, []);
+
+    return () => {
+      isCancelled = true;
+      if (interval) clearInterval(interval);
+    };
+  }, [handleSubmitTest, mockTest.durationMinutes, timerStorageKey]);
 
   // Mark current question as visited
   useEffect(() => {
@@ -85,7 +157,7 @@ export default function MockTestExamScreen() {
       }
       return prev;
     });
-  }, [currentIndex]);
+  }, [currentIndex, currentQ.id]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -111,6 +183,12 @@ export default function MockTestExamScreen() {
     setStatuses((prev) => ({ ...prev, [currentQ.id]: "not-answered" }));
   };
 
+  const handlePrev = () => {
+    if (currentIndex > 0) {
+      setCurrentIndex(currentIndex - 1);
+    }
+  };
+
   const handleSaveAndNext = () => {
     if (currentIndex < questions.length - 1) {
       setCurrentIndex(currentIndex + 1);
@@ -128,46 +206,15 @@ export default function MockTestExamScreen() {
     }
   };
 
-  const handleSubmitTest = (isAutoSubmit = false) => {
-    AsyncStorage.removeItem("mock_test_end_time");
-
-    let score = 0;
-    let correctCount = 0;
-    let incorrectCount = 0;
-    let unattemptedCount = 0;
-
-    questions.forEach((q) => {
-      const userAns = answers[q.id];
-      if (userAns === undefined) {
-        unattemptedCount++;
-      } else if (userAns === q.correctOption) {
-        correctCount++;
-        score += 4;
-      } else {
-        incorrectCount++;
-        score -= 1;
-      }
-    });
-
-    router.replace({
-      pathname: "/mocktest/result" as any,
-      params: {
-        score: score.toString(),
-        correctCount: correctCount.toString(),
-        incorrectCount: incorrectCount.toString(),
-        unattemptedCount: unattemptedCount.toString(),
-        total: questions.length.toString(),
-      },
-    });
-  };
-
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Top CBT Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.headerTitle}>Mock Test 2026</Text>
-          <Text style={styles.headerSub}>Q.{currentIndex + 1} of 75</Text>
+          <Text style={styles.headerTitle}>Mock Test {year}</Text>
+          <Text style={styles.headerSub}>
+            Q.{currentIndex + 1} of {questions.length}
+          </Text>
         </View>
 
         <View style={styles.timerBadge}>
@@ -191,25 +238,106 @@ export default function MockTestExamScreen() {
             <Text style={styles.marksTag}>+4 / -1 Marks</Text>
           </View>
 
-          {/* Question Image fetched from Supabase */}
-          <View style={styles.imageWrapper}>
-            {imageError ? (
-              <View style={styles.imageErrorBox}>
-                <Ionicons name="image-outline" size={40} color="#94a3b8" />
-                <Text style={styles.imageErrorText}>
-                  Image &quot;q{currentIndex + 1}.jpg&quot; not found in
-                  Supabase storage yet.
-                </Text>
-              </View>
-            ) : (
+          {/* Reading Passage (if any, e.g. 2023 Q1-Q5) */}
+          {currentQ.passageImageSource ? (
+            <View
+              style={{
+                width: "100%",
+                backgroundColor: "#ffffff",
+                borderRadius: 12,
+                borderWidth: 1,
+                borderColor: "#e2e8f0",
+                padding: 10,
+                marginBottom: 12,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 12,
+                  fontWeight: "700",
+                  color: "#475569",
+                  marginBottom: 8,
+                }}
+              >
+                Read the passage carefully:
+              </Text>
               <Image
-                source={currentQ.imageSource}
-                style={styles.questionImage}
+                source={currentQ.passageImageSource}
+                style={{
+                  width: "100%",
+                  height: undefined,
+                  aspectRatio: (() => {
+                    const resolved = Image.resolveAssetSource(
+                      currentQ.passageImageSource,
+                    );
+                    return resolved?.width && resolved?.height
+                      ? resolved.width / resolved.height
+                      : 1.1;
+                  })(),
+                }}
                 resizeMode="contain"
-                onError={() => setImageError(true)}
               />
-            )}
-          </View>
+            </View>
+          ) : null}
+
+          {/* Question Text (e.g. 2022 paper) */}
+          {currentQ.questionText ? (
+            <View
+              style={{
+                width: "100%",
+                backgroundColor: colors.surface,
+                borderRadius: 12,
+                borderWidth: 1,
+                borderColor: colors.border,
+                padding: 16,
+                marginBottom: currentQ.imageSource ? 12 : 0,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 15,
+                  lineHeight: 23,
+                  color: colors.text,
+                  fontWeight: "500",
+                }}
+              >
+                {currentQ.questionText}
+              </Text>
+            </View>
+          ) : null}
+
+          {/* Question Image */}
+          {!currentQ.questionText || currentQ.imageSource ? (
+            <View style={styles.imageWrapper}>
+              {imageError || !currentQ.imageSource ? (
+                <View style={styles.imageErrorBox}>
+                  <Ionicons name="image-outline" size={40} color="#94a3b8" />
+                  <Text style={styles.imageErrorText}>
+                    Asset for {year} Q{currentIndex + 1} not added yet.
+                  </Text>
+                </View>
+              ) : (
+                <Image
+                  source={currentQ.imageSource}
+                  style={[
+                    styles.questionImage,
+                    {
+                      aspectRatio: (() => {
+                        const resolved = Image.resolveAssetSource(
+                          currentQ.imageSource,
+                        );
+                        return resolved?.width && resolved?.height
+                          ? resolved.width / resolved.height
+                          : 1.8;
+                      })(),
+                    },
+                  ]}
+                  resizeMode="contain"
+                  onError={() => setImageError(true)}
+                />
+              )}
+            </View>
+          ) : null}
 
           {/* Options */}
           <View style={styles.optionsContainer}>
@@ -238,7 +366,7 @@ export default function MockTestExamScreen() {
                       isSelected && styles.optionTextSelected,
                     ]}
                   >
-                    ({String.fromCharCode(65 + idx)}) {opt}
+                    {opt}
                   </Text>
                 </Pressable>
               );
@@ -301,46 +429,109 @@ export default function MockTestExamScreen() {
       </View>
 
       {/* Bottom Action Footer */}
-      <View style={styles.footer}>
+      <View
+        style={[
+          styles.footer,
+          { paddingBottom: Math.max(insets.bottom, 14) },
+        ]}
+      >
         <View style={styles.footerRow}>
           <Pressable
-            style={styles.secondaryButton}
+            style={({ pressed }) => [
+              styles.secondaryButton,
+              pressed && styles.buttonPressed,
+            ]}
             onPress={handleClearResponse}
           >
-            <Text style={styles.secondaryButtonText}>Clear</Text>
+            <Ionicons name="close-circle-outline" size={16} color="#475569" />
+            <Text style={styles.secondaryButtonText} numberOfLines={1}>
+              Clear
+            </Text>
           </Pressable>
           <Pressable
-            style={styles.secondaryButton}
+            style={({ pressed }) => [
+              styles.reviewButton,
+              pressed && styles.buttonPressed,
+            ]}
             onPress={handleMarkForReview}
           >
-            <Text style={styles.secondaryButtonText}>Mark Review</Text>
-          </Pressable>
-          <Pressable style={styles.primaryButton} onPress={handleSaveAndNext}>
-            <Text style={styles.primaryButtonText}>Save & Next</Text>
+            <Ionicons name="bookmark-outline" size={16} color="#6b21a8" />
+            <Text style={styles.reviewButtonText} numberOfLines={1}>
+              Mark Review
+            </Text>
           </Pressable>
         </View>
 
-        <Pressable
-          style={styles.submitExamButton}
-          onPress={() =>
-            Alert.alert(
-              "Submit Test",
-              "Are you sure you want to finish and submit your test?",
-              [
-                { text: "Cancel", style: "cancel" },
-                { text: "Submit", onPress: () => handleSubmitTest(false) },
-              ],
-            )
-          }
-        >
-          <Text style={styles.submitExamText}>Submit Test</Text>
-        </Pressable>
+        <View style={styles.footerRow}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.navButton,
+              currentIndex === 0 && styles.buttonDisabled,
+              pressed && currentIndex > 0 && styles.buttonPressed,
+            ]}
+            disabled={currentIndex === 0}
+            onPress={handlePrev}
+          >
+            <Ionicons
+              name="chevron-back"
+              size={16}
+              color={currentIndex === 0 ? "#94a3b8" : "#1e293b"}
+            />
+            <Text
+              style={[
+                styles.navButtonText,
+                currentIndex === 0 && styles.buttonDisabledText,
+              ]}
+              numberOfLines={1}
+            >
+              Prev
+            </Text>
+          </Pressable>
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.primaryButton,
+              currentIndex === questions.length - 1 && styles.primaryDisabled,
+              pressed &&
+                currentIndex < questions.length - 1 &&
+                styles.buttonPressed,
+            ]}
+            disabled={currentIndex === questions.length - 1}
+            onPress={handleSaveAndNext}
+          >
+            <Text style={styles.primaryButtonText} numberOfLines={1}>
+              Next
+            </Text>
+            <Ionicons name="chevron-forward" size={16} color="#ffffff" />
+          </Pressable>
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.submitExamButton,
+              pressed && styles.buttonPressed,
+            ]}
+            onPress={() =>
+              Alert.alert(
+                "Submit Test",
+                "Are you sure you want to finish and submit your test?",
+                [
+                  { text: "Cancel", style: "cancel" },
+                  { text: "Submit", onPress: () => handleSubmitTest(false) },
+                ],
+              )
+            }
+          >
+            <Text style={styles.submitExamText} numberOfLines={1}>
+              Submit
+            </Text>
+          </Pressable>
+        </View>
       </View>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#f8fafc" },
   header: {
     backgroundColor: "#1e1b4b",
@@ -382,16 +573,18 @@ const styles = StyleSheet.create({
   marksTag: { color: "#64748b", fontSize: 12, fontWeight: "600" },
   imageWrapper: {
     width: "100%",
-    height: 240,
+    minHeight: 96,
+    padding: 10,
     backgroundColor: "#ffffff",
     borderRadius: 12,
     borderWidth: 1,
     borderColor: "#e2e8f0",
     overflow: "hidden",
+    justifyContent: "center",
   },
   questionImage: {
     width: "100%",
-    height: "100%",
+    height: undefined,
   },
   imageErrorBox: {
     flex: 1,
@@ -433,7 +626,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: "#2563eb",
   },
-  optionText: { fontSize: 15, color: "#334155", fontWeight: "500" },
+  optionText: { flex: 1, fontSize: 14, color: "#334155", fontWeight: "500" },
   optionTextSelected: { color: "#1d4ed8", fontWeight: "bold" },
   sidebar: {
     position: "absolute",
@@ -468,33 +661,99 @@ const styles = StyleSheet.create({
   gridText: { fontSize: 13, fontWeight: "bold" },
   footer: {
     backgroundColor: "#ffffff",
-    padding: 12,
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 14,
     borderTopWidth: 1,
     borderColor: "#e2e8f0",
-    gap: 10,
+    gap: 8,
   },
   footerRow: { flexDirection: "row", gap: 8 },
+  buttonPressed: { opacity: 0.8 },
   secondaryButton: {
     flex: 1,
+    height: 42,
+    flexDirection: "row",
     backgroundColor: "#f1f5f9",
-    paddingVertical: 12,
     borderRadius: 10,
+    justifyContent: "center",
     alignItems: "center",
+    gap: 6,
   },
-  secondaryButtonText: { fontSize: 13, fontWeight: "bold", color: "#334155" },
+  secondaryButtonText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#334155",
+    textAlign: "center",
+  },
+  reviewButton: {
+    flex: 1,
+    height: 42,
+    flexDirection: "row",
+    backgroundColor: "#f3e8ff",
+    borderRadius: 10,
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 6,
+  },
+  reviewButtonText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#6b21a8",
+    textAlign: "center",
+  },
+  navButton: {
+    flex: 1,
+    height: 44,
+    flexDirection: "row",
+    backgroundColor: "#f8fafc",
+    borderWidth: 1,
+    borderColor: "#cbd5e1",
+    borderRadius: 10,
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 4,
+  },
+  navButtonText: {
+    fontSize: 13,
+    fontWeight: "bold",
+    color: "#1e293b",
+    textAlign: "center",
+  },
+  buttonDisabled: {
+    backgroundColor: "#f8fafc",
+    borderColor: "#e2e8f0",
+  },
+  buttonDisabledText: { color: "#94a3b8" },
   primaryButton: {
-    flex: 1.5,
+    flex: 1,
+    height: 44,
+    flexDirection: "row",
     backgroundColor: "#2563eb",
-    paddingVertical: 12,
     borderRadius: 10,
+    justifyContent: "center",
     alignItems: "center",
+    gap: 4,
   },
-  primaryButtonText: { fontSize: 13, fontWeight: "bold", color: "#ffffff" },
+  primaryDisabled: { opacity: 0.45 },
+  primaryButtonText: {
+    fontSize: 13,
+    fontWeight: "bold",
+    color: "#ffffff",
+    textAlign: "center",
+  },
   submitExamButton: {
+    flex: 1,
+    height: 44,
     backgroundColor: "#1e1b4b",
-    paddingVertical: 12,
     borderRadius: 10,
+    justifyContent: "center",
     alignItems: "center",
   },
-  submitExamText: { color: "#ffffff", fontWeight: "bold", fontSize: 14 },
+  submitExamText: {
+    color: "#ffffff",
+    fontWeight: "bold",
+    fontSize: 13,
+    textAlign: "center",
+  },
 });

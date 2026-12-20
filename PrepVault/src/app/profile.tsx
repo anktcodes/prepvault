@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useThemedStyles } from "../context/ThemeContext";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
@@ -12,6 +13,8 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import BottomNav from "../components/BottomNav";
+import { usePremiumAccess } from "../context/PremiumAccessContext";
 import { supabase } from "../lib/supabase";
 
 type UserProfile = {
@@ -21,9 +24,11 @@ type UserProfile = {
 };
 
 export default function ProfileScreen() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
+  const { status } = usePremiumAccess();
+  const isPaid = status === "paid";
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [isPaid, setIsPaid] = useState<boolean>(false);
   const [aboutModalVisible, setAboutModalVisible] = useState<boolean>(false);
 
   useEffect(() => {
@@ -55,17 +60,6 @@ export default function ProfileScreen() {
               user.user_metadata?.picture ||
               null,
           });
-        }
-
-        // Fetch payment access status
-        const { data: accessData } = await supabase
-          .from("user_access")
-          .select("is_paid")
-          .eq("user_id", user.id)
-          .single();
-
-        if (accessData) {
-          setIsPaid(accessData.is_paid);
         }
       } catch (error) {
         console.error("Error loading user profile:", error);
@@ -231,32 +225,12 @@ export default function ProfileScreen() {
         </View>
       </Modal>
 
-      {/* Bottom Navigation Bar */}
-      <View style={styles.bottomNav}>
-        <Pressable style={styles.navItem} onPress={() => router.push("/")}>
-          <Ionicons name="home-outline" size={24} color="#64748b" />
-          <Text style={styles.navText}>Home</Text>
-        </Pressable>
-        <Pressable
-          style={styles.navItem}
-          onPress={() => router.push("/profile")}
-        >
-          <Ionicons name="person" size={24} color="#2563eb" />
-          <Text style={[styles.navText, styles.navTextActive]}>Profile</Text>
-        </Pressable>
-        <Pressable
-          style={styles.navItem}
-          onPress={() => router.push("/support")}
-        >
-          <Ionicons name="help-circle-outline" size={24} color="#64748b" />
-          <Text style={styles.navText}>Support</Text>
-        </Pressable>
-      </View>
+      <BottomNav active="profile" />
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f8fafc",

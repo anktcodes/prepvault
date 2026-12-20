@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useThemedStyles } from "../context/ThemeContext";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -13,9 +14,11 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import BottomNav from "../components/BottomNav";
 import { supabase } from "../lib/supabase";
 
 export default function SupportScreen() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [query, setQuery] = useState("");
@@ -173,32 +176,12 @@ export default function SupportScreen() {
         </View>
       </ScrollView>
 
-      {/* Bottom Navigation Bar */}
-      <View style={styles.bottomNav}>
-        <Pressable style={styles.navItem} onPress={() => router.push("/")}>
-          <Ionicons name="home-outline" size={24} color="#64748b" />
-          <Text style={styles.navText}>Home</Text>
-        </Pressable>
-        <Pressable
-          style={styles.navItem}
-          onPress={() => router.push("/profile")}
-        >
-          <Ionicons name="person-outline" size={24} color="#64748b" />
-          <Text style={styles.navText}>Profile</Text>
-        </Pressable>
-        <Pressable
-          style={styles.navItem}
-          onPress={() => router.push("/support")}
-        >
-          <Ionicons name="help-circle" size={24} color="#2563eb" />
-          <Text style={[styles.navText, styles.navTextActive]}>Support</Text>
-        </Pressable>
-      </View>
+      <BottomNav active="support" />
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f8fafc",

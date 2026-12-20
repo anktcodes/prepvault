@@ -1,12 +1,39 @@
 import type { Session } from "@supabase/supabase-js";
 import { Stack, useRouter, useSegments } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { PremiumAccessProvider } from "../context/PremiumAccessContext";
+import { ThemeProvider, useTheme } from "../context/ThemeContext";
 import { getDeviceId } from "../lib/device";
 import { supabase } from "../lib/supabase";
 
 type AccessState = "loading" | "signedOut" | "checking" | "allowed";
+
+function RootNavigator() {
+  const { isDark, colors } = useTheme();
+  return (
+    <>
+      <StatusBar style={isDark ? "light" : "dark"} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: "slide_from_right",
+          animationDuration: 220,
+          gestureEnabled: true,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
+        <Stack.Screen name="index" options={{ animation: "fade" }} />
+        <Stack.Screen name="analysis" options={{ animation: "fade" }} />
+        <Stack.Screen name="profile" options={{ animation: "fade" }} />
+        <Stack.Screen name="support" options={{ animation: "fade" }} />
+        <Stack.Screen name="upgrade" options={{ animation: "slide_from_bottom" }} />
+        <Stack.Screen name="login" options={{ animation: "fade" }} />
+      </Stack>
+    </>
+  );
+}
 
 export default function RootLayout() {
   const [session, setSession] = useState<Session | null>(null);
@@ -103,11 +130,13 @@ export default function RootLayout() {
   }, [access, segments]);
 
   return (
-    <PremiumAccessProvider
-      userId={session?.user.id ?? null}
-      enabled={access === "allowed"}
-    >
-      <Stack screenOptions={{ headerShown: false }} />
-    </PremiumAccessProvider>
+    <ThemeProvider>
+      <PremiumAccessProvider
+        userId={session?.user.id ?? null}
+        enabled={access === "allowed"}
+      >
+        <RootNavigator />
+      </PremiumAccessProvider>
+    </ThemeProvider>
   );
 }

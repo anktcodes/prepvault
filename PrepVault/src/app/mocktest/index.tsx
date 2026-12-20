@@ -1,42 +1,64 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useThemedStyles } from "../../context/ThemeContext";
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import PremiumGate from "../../components/PremiumGate";
+import {
+  MOCK_TESTS_BY_YEAR,
+  MOCK_TEST_YEARS,
+} from "../../constants/mockTestData";
 
 export default function MockTestIndex() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
 
   return (
     <PremiumGate>
       <SafeAreaView style={styles.container} edges={["top"]}>
-        {/* Header */}
         <View style={styles.header}>
           <Pressable onPress={() => router.back()} style={styles.backButton}>
             <Ionicons name="arrow-back" size={22} color="#ffffff" />
           </Pressable>
-          <Text style={styles.headerTitle}>Mock Tests</Text>
+          <Text style={styles.headerTitle}>CBT Mock Tests</Text>
         </View>
 
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.main}>
-            <Text style={styles.sectionHeading}>Available Mock Tests</Text>
+            <Text style={styles.sectionHeading}>
+              Full-Length PYQ Mock Tests (6)
+            </Text>
 
-            <Pressable
-              style={styles.card}
-              onPress={() => router.push("/mocktest/instructions" as any)}
-            >
-              <View style={styles.iconBox}>
-                <Ionicons name="timer-outline" size={24} color="#2563eb" />
-              </View>
-              <View style={styles.textGroup}>
-                <Text style={styles.cardTitle}>CUET PG Mock Test 2026</Text>
-                <Text style={styles.cardSubtitle}>
-                  75 Questions • 90 Minutes • +4 / -1 Marking
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
-            </Pressable>
+            {MOCK_TEST_YEARS.map((year) => {
+              const test = MOCK_TESTS_BY_YEAR[year];
+              return (
+                <Pressable
+                  key={year}
+                  style={({ pressed }) => [
+                    styles.card,
+                    pressed && styles.cardPressed,
+                  ]}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/mocktest/instructions" as any,
+                      params: { year },
+                    })
+                  }
+                >
+                  <View style={styles.iconBox}>
+                    <Text style={styles.yearBadgeText}>{year}</Text>
+                  </View>
+                  <View style={styles.textGroup}>
+                    <Text style={styles.cardTitle}>{test.title}</Text>
+                    <Text style={styles.cardSubtitle}>
+                      {test.totalQuestions} Questions • {test.durationMinutes}{" "}
+                      Mins • +4 / -1
+                    </Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+                </Pressable>
+              );
+            })}
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -44,7 +66,7 @@ export default function MockTestIndex() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#f8fafc" },
   header: {
     backgroundColor: "#1e1b4b",
@@ -57,7 +79,7 @@ const styles = StyleSheet.create({
   backButton: { padding: 4 },
   headerTitle: { fontSize: 18, fontWeight: "bold", color: "#ffffff", flex: 1 },
   content: { padding: 20 },
-  main: { width: "100%", maxWidth: 600, gap: 16, alignSelf: "center" },
+  main: { width: "100%", maxWidth: 600, gap: 14, alignSelf: "center" },
   sectionHeading: {
     fontSize: 16,
     fontWeight: "bold",
@@ -75,13 +97,19 @@ const styles = StyleSheet.create({
     gap: 14,
     elevation: 2,
   },
+  cardPressed: { opacity: 0.85, backgroundColor: "#f8fafc" },
   iconBox: {
-    width: 46,
+    width: 52,
     height: 46,
     borderRadius: 12,
     backgroundColor: "#eff6ff",
     justifyContent: "center",
     alignItems: "center",
+  },
+  yearBadgeText: {
+    fontSize: 14,
+    fontWeight: "bold",
+    color: "#2563eb",
   },
   textGroup: { flex: 1, gap: 4 },
   cardTitle: { fontSize: 16, fontWeight: "bold", color: "#1e293b" },

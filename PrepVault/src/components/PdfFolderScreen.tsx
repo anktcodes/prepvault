@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useThemedStyles } from "../context/ThemeContext";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
@@ -14,13 +15,16 @@ import { fetchFilesFromFolder, type StorageFile } from "../lib/storage";
 
 interface PdfFolderScreenProps {
   title: string;
-  folderPath: string; // e.g., "pyq/2022" or "topicwise/computer"
+  folderPath: string; // e.g., "pyq/2022" or "topicwise/computer" or "" for bucket root
+  bucketName?: string; // defaults to "pdf-library"
 }
 
 export default function PdfFolderScreen({
   title,
   folderPath,
+  bucketName = "pdf-library",
 }: PdfFolderScreenProps) {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const [files, setFiles] = useState<StorageFile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,14 +32,14 @@ export default function PdfFolderScreen({
   useEffect(() => {
     async function loadFiles() {
       try {
-        const results = await fetchFilesFromFolder(folderPath);
+        const results = await fetchFilesFromFolder(folderPath, bucketName);
         setFiles(results);
       } finally {
         setLoading(false);
       }
     }
     loadFiles();
-  }, [folderPath]);
+  }, [folderPath, bucketName]);
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
@@ -58,8 +62,9 @@ export default function PdfFolderScreen({
           <Ionicons name="folder-open-outline" size={48} color="#94a3b8" />
           <Text style={styles.emptyTitle}>No PDFs found</Text>
           <Text style={styles.emptySubtitle}>
-            Upload PDF files to &quot;pdf-library/{folderPath}&quot; in your
-            Supabase Storage.
+            Upload PDF files to &quot;
+            {folderPath ? `${bucketName}/${folderPath}` : bucketName}&quot; in
+            your Supabase Storage.
           </Text>
         </View>
       ) : (
@@ -93,7 +98,7 @@ export default function PdfFolderScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f8fafc",

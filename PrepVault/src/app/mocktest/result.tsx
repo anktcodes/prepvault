@@ -1,10 +1,14 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useThemedStyles } from "../../context/ThemeContext";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function MockTestResultScreen() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const params = useLocalSearchParams<{
+    year?: string;
+    attemptId?: string;
     score: string;
     correctCount: string;
     incorrectCount: string;
@@ -12,6 +16,7 @@ export default function MockTestResultScreen() {
     total: string;
   }>();
 
+  const year = params.year || "2026";
   const score = parseInt(params.score || "0");
   const correct = parseInt(params.correctCount || "0");
   const incorrect = parseInt(params.incorrectCount || "0");
@@ -26,7 +31,7 @@ export default function MockTestResultScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Test Scorecard</Text>
+        <Text style={styles.headerTitle}>Mock Test {year} Scorecard</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
@@ -65,6 +70,18 @@ export default function MockTestResultScreen() {
           </View>
 
           <Pressable
+            style={styles.analysisButton}
+            onPress={() =>
+              router.replace({
+                pathname: "/analysis" as any,
+                params: params.attemptId ? { attemptId: params.attemptId } : {},
+              })
+            }
+          >
+            <Text style={styles.analysisButtonText}>View Full Analysis</Text>
+          </Pressable>
+
+          <Pressable
             style={styles.homeButton}
             onPress={() => router.replace("/")}
           >
@@ -76,7 +93,7 @@ export default function MockTestResultScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#f8fafc" },
   header: {
     backgroundColor: "#1e1b4b",
@@ -125,6 +142,15 @@ const styles = StyleSheet.create({
   },
   summaryLabel: { fontSize: 15, color: "#64748b", fontWeight: "500" },
   summaryValue: { fontSize: 16, fontWeight: "bold", color: "#1e293b" },
+  analysisButton: {
+    backgroundColor: "#eff6ff",
+    borderWidth: 1,
+    borderColor: "#bfdbfe",
+    borderRadius: 14,
+    paddingVertical: 15,
+    alignItems: "center",
+  },
+  analysisButtonText: { color: "#1d4ed8", fontSize: 16, fontWeight: "bold" },
   homeButton: {
     backgroundColor: "#2563eb",
     borderRadius: 14,

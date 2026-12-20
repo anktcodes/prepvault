@@ -1,6 +1,4 @@
 import { createClient } from "@supabase/supabase-js";
-import { crypto } from "https://deno.land/std@0.177.0/crypto/mod.ts";
-import { encodeHex } from "https://deno.land/std@0.177.0/encoding/hex.ts";
 import { serve } from "std/http/server.ts";
 
 const corsHeaders = {
@@ -33,13 +31,33 @@ serve(async (req: Request) => {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
       await req.json();
 
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      throw new Error("Missing Razorpay payment verification fields");
+    }
+
+    const razorpaySecret = Deno.env.get("RAZORPAY_KEY_SECRET") ?? "";
+    if (!razorpaySecret) {
+      throw new Error("RAZORPAY_KEY_SECRET is not configured");
+    }
+
     const text = `${razorpay_order_id}|${razorpay_payment_id}`;
-    const key = new TextEncoder().encode(
-      Deno.env.get("RAZORPAY_KEY_SECRET") ?? "",
+    const keyBytes = new TextEncoder().encode(razorpaySecret);
+    const cryptoKey = await globalThis.crypto.subtle.importKey(
+      "raw",
+      keyBytes,
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"],
     );
     const message = new TextEncoder().encode(text);
-    const hashBuffer = await crypto.subtle.sign("HMAC", key, message);
-    const expectedSignature = encodeHex(hashBuffer);
+    const hashBuffer = await globalThis.crypto.subtle.sign(
+      "HMAC",
+      cryptoKey,
+      message,
+    );
+    const expectedSignature = Array.from(new Uint8Array(hashBuffer))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
 
     if (expectedSignature !== razorpay_signature) {
       throw new Error("Invalid payment signature");
@@ -50,7 +68,7 @@ serve(async (req: Request) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    await supabaseAdmin
+    const { error: paymentUpdateError } = await supabaseAdmin
       .from("payments")
       .update({
         razorpay_payment_id,
@@ -60,15 +78,25 @@ serve(async (req: Request) => {
       })
       .eq("razorpay_order_id", razorpay_order_id);
 
-    await supabaseAdmin.from("user_access").upsert(
-      {
-        user_id: user.id,
-        email: user.email,
-        is_paid: true,
-        purchased_at: new Date().toISOString(),
-      },
-      { onConflict: "user_id" },
-    );
+    if (paymentUpdateError) {
+      throw new Error(`Failed to update payment: ${paymentUpdateError.message}`);
+    }
+
+    const { error: accessUpsertError } = await supabaseAdmin
+      .from("user_access")
+      .upsert(
+        {
+          user_id: user.id,
+          email: user.email,
+          is_paid: true,
+          purchased_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id" },
+      );
+
+    if (accessUpsertError) {
+      throw new Error(`Failed to grant access: ${accessUpsertError.message}`);
+    }
 
     return new Response(JSON.stringify({ success: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

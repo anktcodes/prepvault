@@ -1,5 +1,10 @@
 import PdfFolderScreen from "../../components/PdfFolderScreen";
+import PremiumGate from "../../components/PremiumGate";
 
 export default function MathsTopics() {
-  return <PdfFolderScreen title="Maths Tests" folderPath="topicwise/maths" />;
+  return (
+    <PremiumGate>
+      <PdfFolderScreen title="Maths Tests" folderPath="topicwise/maths" />
+    </PremiumGate>
+  );
 }
