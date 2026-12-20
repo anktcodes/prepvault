@@ -114,7 +114,7 @@ export default function HomeScreen() {
             {/* Standalone Mock Test Screen (Directly to exam/instructions) */}
             <Pressable
               style={styles.section}
-              onPress={() => router.push("/mocktest/instructions" as any)}
+              onPress={() => router.push("/sample-test/instructions" as any)}
             >
               <Text style={styles.heading}>Sample CBT Test</Text>
               <View style={styles.folder}>
