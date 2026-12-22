@@ -6,10 +6,15 @@ export interface StorageFile {
   url: string;
 }
 
-export async function fetchFilesFromFolder(
+export interface FolderFetchResult {
+  files: StorageFile[];
+  error: string | null;
+}
+
+export async function fetchFilesFromFolderResult(
   folderPath: string,
   bucketName: string = "pdf-library",
-): Promise<StorageFile[]> {
+): Promise<FolderFetchResult> {
   try {
     const { data, error } = await supabase.storage
       .from(bucketName)
@@ -19,7 +24,7 @@ export async function fetchFilesFromFolder(
       });
 
     if (error) throw error;
-    if (!data) return [];
+    if (!data) return { files: [], error: null };
 
     const filesWithUrls = await Promise.all(
       data
@@ -51,9 +56,26 @@ export async function fetchFilesFromFolder(
         }),
     );
 
-    return filesWithUrls.filter((f) => f.url !== "");
+    return {
+      files: filesWithUrls.filter((f) => f.url !== ""),
+      error: null,
+    };
   } catch (error) {
     console.error(`Error listing ${bucketName}/${folderPath}:`, error);
-    return [];
+    return {
+      files: [],
+      error:
+        error instanceof Error
+          ? error.message
+          : "Network error. Please check your connection and try again.",
+    };
   }
+}
+
+export async function fetchFilesFromFolder(
+  folderPath: string,
+  bucketName: string = "pdf-library",
+): Promise<StorageFile[]> {
+  const result = await fetchFilesFromFolderResult(folderPath, bucketName);
+  return result.files;
 }

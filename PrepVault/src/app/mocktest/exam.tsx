@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import ZoomableQuestionImage from "../../components/ZoomableQuestionImage";
 import { useTheme, useThemedStyles } from "../../context/ThemeContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -261,21 +262,9 @@ export default function MockTestExamScreen() {
               >
                 Read the passage carefully:
               </Text>
-              <Image
+              <ZoomableQuestionImage
                 source={currentQ.passageImageSource}
-                style={{
-                  width: "100%",
-                  height: undefined,
-                  aspectRatio: (() => {
-                    const resolved = Image.resolveAssetSource(
-                      currentQ.passageImageSource,
-                    );
-                    return resolved?.width && resolved?.height
-                      ? resolved.width / resolved.height
-                      : 1.1;
-                  })(),
-                }}
-                resizeMode="contain"
+                fallbackAspectRatio={1.1}
               />
             </View>
           ) : null}
@@ -317,22 +306,9 @@ export default function MockTestExamScreen() {
                   </Text>
                 </View>
               ) : (
-                <Image
+                <ZoomableQuestionImage
                   source={currentQ.imageSource}
-                  style={[
-                    styles.questionImage,
-                    {
-                      aspectRatio: (() => {
-                        const resolved = Image.resolveAssetSource(
-                          currentQ.imageSource,
-                        );
-                        return resolved?.width && resolved?.height
-                          ? resolved.width / resolved.height
-                          : 1.8;
-                      })(),
-                    },
-                  ]}
-                  resizeMode="contain"
+                  fallbackAspectRatio={1.8}
                   onError={() => setImageError(true)}
                 />
               )}

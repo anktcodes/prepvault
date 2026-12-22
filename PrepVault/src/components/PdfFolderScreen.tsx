@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useThemedStyles } from "../context/ThemeContext";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -11,7 +11,10 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { fetchFilesFromFolder, type StorageFile } from "../lib/storage";
+import {
+  fetchFilesFromFolderResult,
+  type StorageFile,
+} from "../lib/storage";
 
 interface PdfFolderScreenProps {
   title: string;
@@ -28,18 +31,23 @@ export default function PdfFolderScreen({
   const router = useRouter();
   const [files, setFiles] = useState<StorageFile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const loadFiles = useCallback(async () => {
+    setLoading(true);
+    setErrorMsg(null);
+    const { files: results, error } = await fetchFilesFromFolderResult(
+      folderPath,
+      bucketName,
+    );
+    setFiles(results);
+    setErrorMsg(error);
+    setLoading(false);
+  }, [folderPath, bucketName]);
 
   useEffect(() => {
-    async function loadFiles() {
-      try {
-        const results = await fetchFilesFromFolder(folderPath, bucketName);
-        setFiles(results);
-      } finally {
-        setLoading(false);
-      }
-    }
     loadFiles();
-  }, [folderPath, bucketName]);
+  }, [loadFiles]);
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
@@ -57,6 +65,16 @@ export default function PdfFolderScreen({
           <ActivityIndicator size="large" color="#2563eb" />
           <Text style={styles.loadingText}>Loading PDFs from storage...</Text>
         </View>
+      ) : errorMsg ? (
+        <View style={styles.center}>
+          <Ionicons name="cloud-offline-outline" size={48} color="#f59e0b" />
+          <Text style={styles.emptyTitle}>Couldn&apos;t load PDFs</Text>
+          <Text style={styles.emptySubtitle}>{errorMsg}</Text>
+          <Pressable style={styles.retryButton} onPress={loadFiles}>
+            <Ionicons name="refresh" size={18} color="#ffffff" />
+            <Text style={styles.retryButtonText}>Retry</Text>
+          </Pressable>
+        </View>
       ) : files.length === 0 ? (
         <View style={styles.center}>
           <Ionicons name="folder-open-outline" size={48} color="#94a3b8" />
@@ -66,6 +84,10 @@ export default function PdfFolderScreen({
             {folderPath ? `${bucketName}/${folderPath}` : bucketName}&quot; in
             your Supabase Storage.
           </Text>
+          <Pressable style={styles.retryButton} onPress={loadFiles}>
+            <Ionicons name="refresh" size={18} color="#ffffff" />
+            <Text style={styles.retryButtonText}>Retry</Text>
+          </Pressable>
         </View>
       ) : (
         <FlatList
@@ -183,5 +205,20 @@ const baseStyles = StyleSheet.create({
   cardSubtitle: {
     fontSize: 12,
     color: "#64748b",
+  },
+  retryButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 10,
+    backgroundColor: "#2563eb",
+    paddingHorizontal: 22,
+    paddingVertical: 11,
+    borderRadius: 12,
+  },
+  retryButtonText: {
+    color: "#ffffff",
+    fontSize: 14,
+    fontWeight: "700",
   },
 });

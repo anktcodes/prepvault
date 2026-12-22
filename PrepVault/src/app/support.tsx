@@ -110,7 +110,7 @@ export default function SupportScreen() {
             <Pressable
               style={styles.contactRow}
               onPress={() =>
-                Linking.openURL("mailto:anktcodes.gcloud@gmail.com")
+                Linking.openURL("mailto:contact.prepvault@gmail.com")
               }
             >
               <View style={[styles.iconCircle, { backgroundColor: "#fef3c7" }]}>
@@ -119,7 +119,29 @@ export default function SupportScreen() {
               <View style={styles.contactTextGroup}>
                 <Text style={styles.contactLabel}>Email Support</Text>
                 <Text style={styles.contactValue}>
-                  anktcodes.gcloud@gmail.com
+                  contact.prepvault@gmail.com
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+            </Pressable>
+
+            <View style={styles.divider} />
+
+            <Pressable
+              style={styles.contactRow}
+              onPress={() =>
+                Linking.openURL(
+                  "mailto:contact.prepvault@gmail.com?subject=Account%20Deletion%20Request",
+                )
+              }
+            >
+              <View style={[styles.iconCircle, { backgroundColor: "#fee2e2" }]}>
+                <Ionicons name="trash-outline" size={20} color="#dc2626" />
+              </View>
+              <View style={styles.contactTextGroup}>
+                <Text style={styles.contactLabel}>Account Deletion</Text>
+                <Text style={styles.contactValue}>
+                  Email contact.prepvault@gmail.com to delete your account
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color="#94a3b8" />

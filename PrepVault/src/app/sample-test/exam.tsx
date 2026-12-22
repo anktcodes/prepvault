@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import ZoomableQuestionImage from "../../components/ZoomableQuestionImage";
 import { useThemedStyles } from "../../context/ThemeContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
@@ -192,22 +193,9 @@ export default function SampleTestExamScreen() {
           </View>
 
           <View style={styles.imageWrapper}>
-            <Image
+            <ZoomableQuestionImage
               source={currentQ.imageSource}
-              style={[
-                styles.questionImage,
-                {
-                  aspectRatio: (() => {
-                    const resolved = Image.resolveAssetSource(
-                      currentQ.imageSource,
-                    );
-                    return resolved?.width && resolved?.height
-                      ? resolved.width / resolved.height
-                      : 1.8;
-                  })(),
-                },
-              ]}
-              resizeMode="contain"
+              fallbackAspectRatio={1.8}
             />
           </View>
 

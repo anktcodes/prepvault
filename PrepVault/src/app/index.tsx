@@ -15,6 +15,18 @@ export default function HomeScreen() {
   const isPaid = status === "paid";
   const [userName, setUserName] = useState<string>("user");
 
+  // Days until next March 2 (CUET PG SCQP09 target date)
+  const daysToExam = (() => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let target = new Date(now.getFullYear(), 2, 2); // March = month index 2
+    if (target.getTime() < today.getTime()) {
+      target = new Date(now.getFullYear() + 1, 2, 2);
+    }
+    const diffMs = target.getTime() - today.getTime();
+    return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+  })();
+
   useEffect(() => {
     async function fetchUserData() {
       try {
@@ -97,6 +109,54 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.main}>
+          {/* Compact Countdown Banner to 2 March */}
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              backgroundColor: isDark ? "#172554" : "#eff6ff",
+              borderColor: isDark ? "#1d4ed8" : "#bfdbfe",
+              borderWidth: 1,
+              borderRadius: 12,
+              paddingHorizontal: 14,
+              paddingVertical: 10,
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Ionicons
+                name="calendar-outline"
+                size={16}
+                color={isDark ? "#93c5fd" : "#2563eb"}
+              />
+              <Text
+                style={{
+                  fontSize: 13,
+                  fontWeight: "700",
+                  color: isDark ? "#dbeafe" : "#1e3a8a",
+                }}
+              >
+                {daysToExam === 0
+                  ? "Exam Day — CUET PG SCQP09!"
+                  : `${daysToExam} ${daysToExam === 1 ? "day" : "days"} to CUET PG SCQP09`}
+              </Text>
+            </View>
+            <View
+              style={{
+                backgroundColor: isDark ? "#1d4ed8" : "#2563eb",
+                paddingHorizontal: 8,
+                paddingVertical: 3,
+                borderRadius: 8,
+              }}
+            >
+              <Text
+                style={{ color: "#ffffff", fontSize: 11, fontWeight: "700" }}
+              >
+                2 Mar
+              </Text>
+            </View>
+          </View>
+
           {/* Unlock / Upgrade Banner Card (Shown only if not paid) */}
           {!isPaid && (
             <View
