@@ -31,7 +31,9 @@ export default function MockTestResultScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Mock Test {year} Scorecard</Text>
+        <Text style={styles.headerTitle}>
+          {year === "Custom" ? "Random Mock Scorecard" : `Mock Test ${year} Scorecard`}
+        </Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>

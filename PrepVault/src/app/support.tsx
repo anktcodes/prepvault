@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useThemedStyles } from "../context/ThemeContext";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -15,6 +14,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../components/BottomNav";
+import { useThemedStyles } from "../context/ThemeContext";
 import { supabase } from "../lib/supabase";
 
 export default function SupportScreen() {
@@ -129,6 +129,24 @@ export default function SupportScreen() {
 
             <Pressable
               style={styles.contactRow}
+              onPress={() => Linking.openURL("https://prepvaultapp.vercel.app")}
+            >
+              <View style={[styles.iconCircle, { backgroundColor: "#ecfdf5" }]}>
+                <Ionicons name="globe-outline" size={20} color="#059669" />
+              </View>
+              <View style={styles.contactTextGroup}>
+                <Text style={styles.contactLabel}>Official Website</Text>
+                <Text style={styles.contactValue}>
+                  prepvaultapp.vercel.app
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+            </Pressable>
+
+            <View style={styles.divider} />
+
+            <Pressable
+              style={styles.contactRow}
               onPress={() =>
                 Linking.openURL(
                   "mailto:contact.prepvault@gmail.com?subject=Account%20Deletion%20Request",
@@ -141,7 +159,7 @@ export default function SupportScreen() {
               <View style={styles.contactTextGroup}>
                 <Text style={styles.contactLabel}>Account Deletion</Text>
                 <Text style={styles.contactValue}>
-                  Email contact.prepvault@gmail.com to delete your account
+                  Email{"\n"}contact.prepvault@gmail.com to delete your account
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color="#94a3b8" />

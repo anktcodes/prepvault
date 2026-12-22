@@ -255,6 +255,35 @@ export default function HomeScreen() {
                 <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
               </View>
             </Pressable>
+
+            {/* 30-Question Free Mock Test */}
+            <Pressable
+              style={styles.section}
+              onPress={() =>
+                router.push({
+                  pathname: "/sample-test/instructions" as any,
+                  params: { set: "30" },
+                })
+              }
+            >
+              <View
+                style={[
+                  styles.folder,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                  },
+                ]}
+              >
+                <View style={[styles.folderIconBox, styles.sampleIconBox]}>
+                  <Ionicons name="flash-outline" size={20} color="#16a34a" />
+                </View>
+                <Text style={[styles.folderName, { color: colors.text }]}>
+                  30-Question Free Mock Test
+                </Text>
+                <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+              </View>
+            </Pressable>
           </View>
 
           {/* ================= PREMIUM SECTION ================= */}
@@ -411,6 +440,30 @@ export default function HomeScreen() {
                     </View>
                     <Text style={[styles.folderName, { color: colors.text }]}>
                       6 Full-Length Tests (2022–2026)
+                    </Text>
+                    <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+                  </View>
+                </Pressable>
+
+                {/* 4. Randomize Mock Test (75 Q) */}
+                <Pressable
+                  style={styles.section}
+                  onPress={() => router.push("/mocktest/custom" as any)}
+                >
+                  <View
+                    style={[
+                      styles.folder,
+                      {
+                        backgroundColor: colors.surface,
+                        borderColor: colors.border,
+                      },
+                    ]}
+                  >
+                    <View style={styles.folderIconBox}>
+                      <Ionicons name="shuffle" size={20} color="#2563eb" />
+                    </View>
+                    <Text style={[styles.folderName, { color: colors.text }]}>
+                      Randomize Mock Test (75 Q)
                     </Text>
                     <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
                   </View>

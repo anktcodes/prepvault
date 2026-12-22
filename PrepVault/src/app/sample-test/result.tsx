@@ -7,6 +7,7 @@ export default function SampleTestResultScreen() {
   const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const params = useLocalSearchParams<{
+    set?: string;
     attemptId?: string;
     score: string;
     correctCount: string;
@@ -15,11 +16,12 @@ export default function SampleTestResultScreen() {
     total: string;
   }>();
 
+  const isSet30 = params.set === "30";
   const score = parseInt(params.score || "0");
   const correct = parseInt(params.correctCount || "0");
   const incorrect = parseInt(params.incorrectCount || "0");
   const unattempted = parseInt(params.unattemptedCount || "0");
-  const total = parseInt(params.total || "25");
+  const total = parseInt(params.total || (isSet30 ? "30" : "25"));
   const maxScore = total * 4;
   const accuracy =
     correct + incorrect > 0
@@ -29,7 +31,9 @@ export default function SampleTestResultScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Sample Test Scorecard</Text>
+        <Text style={styles.headerTitle}>
+          {isSet30 ? "30-Q Free Mock Scorecard" : "Sample Test Scorecard"}
+        </Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>

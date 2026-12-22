@@ -25,6 +25,26 @@ export default function MockTestIndex() {
 
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.main}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.card,
+                { borderColor: "#2563eb", borderWidth: 1.5 },
+                pressed && styles.cardPressed,
+              ]}
+              onPress={() => router.push("/mocktest/custom" as any)}
+            >
+              <View style={[styles.iconBox, { backgroundColor: "#dbeafe" }]}>
+                <Ionicons name="shuffle" size={22} color="#1d4ed8" />
+              </View>
+              <View style={styles.textGroup}>
+                <Text style={styles.cardTitle}>Randomize Mock Test (75 Q)</Text>
+                <Text style={styles.cardSubtitle}>
+                  Select papers • 75 Random Questions • 90 Mins
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#2563eb" />
+            </Pressable>
+
             <Text style={styles.sectionHeading}>
               Full-Length PYQ Mock Tests (6)
             </Text>

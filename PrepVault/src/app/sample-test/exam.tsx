@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import ZoomableQuestionImage from "../../components/ZoomableQuestionImage";
 import { useThemedStyles } from "../../context/ThemeContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
     Alert,
@@ -14,6 +14,7 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { FREE_TEST_30_DATA } from "../../constants/freeTest30Data";
 import { SAMPLE_TEST_DATA } from "../../constants/sampleTestData";
 import {
   buildMockAttemptRecord,
@@ -31,26 +32,32 @@ export default function SampleTestExamScreen() {
   const styles = useThemedStyles(baseStyles, ["imageWrapper"]);
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams<{ set?: string }>();
+  const isSet30 = params.set === "30";
+  const testData = isSet30 ? FREE_TEST_30_DATA : SAMPLE_TEST_DATA;
+  const timerStorageKey = isSet30
+    ? "free_test_30_end_time"
+    : "sample_test_end_time";
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<{ [qId: number]: number }>({});
   const [statuses, setStatuses] = useState<{ [qId: number]: QuestionStatus }>(
     {},
   );
-  const [timeLeft, setTimeLeft] = useState(30 * 60); // 30 minutes
+  const [timeLeft, setTimeLeft] = useState(testData.durationMinutes * 60);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  const questions = SAMPLE_TEST_DATA.questions;
+  const questions = testData.questions;
   const currentQ = questions[currentIndex];
 
   useEffect(() => {
     async function initTimer() {
-      const STORAGE_KEY = "sample_test_end_time";
-      let endTime = await AsyncStorage.getItem(STORAGE_KEY);
+      let endTime = await AsyncStorage.getItem(timerStorageKey);
       const now = Date.now();
 
       if (!endTime) {
-        endTime = (now + 30 * 60 * 1000).toString();
-        await AsyncStorage.setItem(STORAGE_KEY, endTime);
+        endTime = (now + testData.durationMinutes * 60 * 1000).toString();
+        await AsyncStorage.setItem(timerStorageKey, endTime);
       }
 
       const remaining = Math.max(
@@ -68,7 +75,7 @@ export default function SampleTestExamScreen() {
 
         if (left <= 0) {
           clearInterval(interval);
-          AsyncStorage.removeItem(STORAGE_KEY);
+          AsyncStorage.removeItem(timerStorageKey);
           handleSubmitTest();
         }
       }, 1000);
@@ -135,16 +142,16 @@ export default function SampleTestExamScreen() {
   };
 
   const handleSubmitTest = () => {
-    AsyncStorage.removeItem("sample_test_end_time");
+    AsyncStorage.removeItem(timerStorageKey);
 
     const durationSecondsUsed = Math.max(
       0,
-      SAMPLE_TEST_DATA.durationMinutes * 60 - timeLeft,
+      testData.durationMinutes * 60 - timeLeft,
     );
     const attempt = buildMockAttemptRecord({
       testType: "sample",
-      year: "Sample",
-      title: SAMPLE_TEST_DATA.title,
+      year: isSet30 ? "Free 30" : "Sample",
+      title: testData.title,
       durationSecondsUsed,
       questions,
       answers,
@@ -154,6 +161,7 @@ export default function SampleTestExamScreen() {
     router.replace({
       pathname: "/sample-test/result" as any,
       params: {
+        set: isSet30 ? "30" : "25",
         attemptId: attempt.id,
         score: attempt.score.toString(),
         correctCount: attempt.correctCount.toString(),
@@ -168,8 +176,12 @@ export default function SampleTestExamScreen() {
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.headerTitle}>Sample CBT Test</Text>
-          <Text style={styles.headerSub}>Q.{currentIndex + 1} of 25</Text>
+          <Text style={styles.headerTitle}>
+            {isSet30 ? "Free 30-Q Mock" : "Sample CBT Test"}
+          </Text>
+          <Text style={styles.headerSub}>
+            Q.{currentIndex + 1} of {questions.length}
+          </Text>
         </View>
 
         <View style={styles.timerBadge}>

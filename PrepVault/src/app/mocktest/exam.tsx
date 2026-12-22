@@ -5,6 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   Image,
   Pressable,
@@ -16,12 +17,18 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   MOCK_TESTS_BY_YEAR,
+  type MockQuestion,
   type MockTestYear,
 } from "../../constants/mockTestData";
 import {
   buildMockAttemptRecord,
   saveMockAttempt,
 } from "../../lib/mockAnalysis";
+import {
+  CUSTOM_MOCK_STORAGE_KEY,
+  CUSTOM_MOCK_TIMER_KEY,
+  type CustomMockQuestionRef,
+} from "./custom";
 
 type QuestionStatus =
   | "unvisited"
@@ -36,22 +43,86 @@ export default function MockTestExamScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ year?: string }>();
+  const isCustom = params.year === "custom";
   const year = (
     params.year && params.year in MOCK_TESTS_BY_YEAR ? params.year : "2026_A"
   ) as MockTestYear;
-  const mockTest = MOCK_TESTS_BY_YEAR[year];
-  const timerStorageKey = `mock_test_end_time_${year}`;
+  const displayYear = isCustom ? "Custom" : year;
+  const baseMockTest = MOCK_TESTS_BY_YEAR[year];
+  const durationMinutes = isCustom ? 90 : baseMockTest.durationMinutes;
+  const testTitle = isCustom
+    ? "Custom Randomized Mock Test (75 Q)"
+    : baseMockTest.title;
+  const timerStorageKey = isCustom
+    ? CUSTOM_MOCK_TIMER_KEY
+    : `mock_test_end_time_${year}`;
 
+  const [customQuestions, setCustomQuestions] = useState<MockQuestion[] | null>(
+    isCustom ? null : baseMockTest.questions,
+  );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<{ [qId: number]: number }>({});
   const [statuses, setStatuses] = useState<{ [qId: number]: QuestionStatus }>(
     {},
   );
-  const [timeLeft, setTimeLeft] = useState(mockTest.durationMinutes * 60);
+  const [timeLeft, setTimeLeft] = useState(durationMinutes * 60);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [imageError, setImageError] = useState(false);
 
-  const questions = mockTest.questions;
+  // Load shuffled question refs for custom mock mode
+  useEffect(() => {
+    if (!isCustom) {
+      setCustomQuestions(baseMockTest.questions);
+      return;
+    }
+
+    let cancelled = false;
+    async function loadCustomQuestions() {
+      try {
+        const raw = await AsyncStorage.getItem(CUSTOM_MOCK_STORAGE_KEY);
+        if (!raw) {
+          if (!cancelled) {
+            Alert.alert(
+              "No Custom Mock Found",
+              "Please select papers to generate a randomized mock test.",
+              [{ text: "OK", onPress: () => router.replace("/mocktest/custom" as any) }],
+            );
+          }
+          return;
+        }
+        const refs: CustomMockQuestionRef[] = JSON.parse(raw);
+        const reconstructed: MockQuestion[] = [];
+        refs.forEach((ref, idx) => {
+          const paper = MOCK_TESTS_BY_YEAR[ref.year];
+          const found = paper?.questions.find(
+            (q) => q.questionNumber === ref.questionNumber,
+          );
+          if (found) {
+            reconstructed.push({
+              ...found,
+              id: idx + 1,
+              questionNumber: idx + 1,
+            });
+          }
+        });
+        if (!cancelled) {
+          if (reconstructed.length === 0) {
+            router.replace("/mocktest/custom" as any);
+          } else {
+            setCustomQuestions(reconstructed);
+          }
+        }
+      } catch {
+        if (!cancelled) router.replace("/mocktest/custom" as any);
+      }
+    }
+    loadCustomQuestions();
+    return () => {
+      cancelled = true;
+    };
+  }, [isCustom, baseMockTest.questions, router]);
+
+  const questions = customQuestions ?? [];
   const currentQ = questions[currentIndex];
 
   useEffect(() => {
@@ -64,12 +135,12 @@ export default function MockTestExamScreen() {
 
       const durationSecondsUsed = Math.max(
         0,
-        mockTest.durationMinutes * 60 - timeLeft,
+        durationMinutes * 60 - timeLeft,
       );
       const attempt = buildMockAttemptRecord({
         testType: "full",
-        year,
-        title: mockTest.title,
+        year: displayYear,
+        title: testTitle,
         durationSecondsUsed,
         questions,
         answers,
@@ -79,7 +150,7 @@ export default function MockTestExamScreen() {
       router.replace({
         pathname: "/mocktest/result" as any,
         params: {
-          year,
+          year: displayYear,
           attemptId: attempt.id,
           autoSubmitted: isAutoSubmit ? "1" : "0",
           score: attempt.score.toString(),
@@ -92,18 +163,19 @@ export default function MockTestExamScreen() {
     },
     [
       answers,
-      mockTest.durationMinutes,
-      mockTest.title,
+      displayYear,
+      durationMinutes,
       questions,
       router,
+      testTitle,
       timeLeft,
       timerStorageKey,
-      year,
     ],
   );
 
   // Persistent wall-clock timer scoped per mock test year
   useEffect(() => {
+    if (questions.length === 0) return;
     let interval: ReturnType<typeof setInterval> | undefined;
     let isCancelled = false;
 
@@ -112,7 +184,7 @@ export default function MockTestExamScreen() {
       const now = Date.now();
 
       if (!endTime) {
-        endTime = (now + mockTest.durationMinutes * 60 * 1000).toString();
+        endTime = (now + durationMinutes * 60 * 1000).toString();
         await AsyncStorage.setItem(timerStorageKey, endTime);
       }
 
@@ -148,17 +220,18 @@ export default function MockTestExamScreen() {
       isCancelled = true;
       if (interval) clearInterval(interval);
     };
-  }, [handleSubmitTest, mockTest.durationMinutes, timerStorageKey]);
+  }, [durationMinutes, handleSubmitTest, questions.length, timerStorageKey]);
 
   // Mark current question as visited
   useEffect(() => {
+    if (!currentQ) return;
     setStatuses((prev) => {
       if (!prev[currentQ.id] || prev[currentQ.id] === "unvisited") {
         return { ...prev, [currentQ.id]: "not-answered" };
       }
       return prev;
     });
-  }, [currentIndex, currentQ.id]);
+  }, [currentIndex, currentQ]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -207,12 +280,31 @@ export default function MockTestExamScreen() {
     }
   };
 
+  if (!currentQ) {
+    return (
+      <SafeAreaView
+        style={[
+          styles.container,
+          { justifyContent: "center", alignItems: "center", gap: 12 },
+        ]}
+        edges={["top"]}
+      >
+        <ActivityIndicator size="large" color="#2563eb" />
+        <Text style={{ color: colors.textMuted, fontSize: 14 }}>
+          Generating randomized mock test...
+        </Text>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Top CBT Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.headerTitle}>Mock Test {year}</Text>
+          <Text style={styles.headerTitle}>
+            {isCustom ? "Random Mock Mix" : `Mock Test ${year}`}
+          </Text>
           <Text style={styles.headerSub}>
             Q.{currentIndex + 1} of {questions.length}
           </Text>

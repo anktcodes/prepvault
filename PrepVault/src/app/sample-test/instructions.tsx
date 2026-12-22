@@ -1,13 +1,17 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useThemedStyles } from "../../context/ThemeContext";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { FREE_TEST_30_DATA } from "../../constants/freeTest30Data";
 import { SAMPLE_TEST_DATA } from "../../constants/sampleTestData";
 
 export default function SampleTestInstructions() {
   const styles = useThemedStyles(baseStyles);
   const router = useRouter();
+  const params = useLocalSearchParams<{ set?: string }>();
+  const isSet30 = params.set === "30";
+  const testData = isSet30 ? FREE_TEST_30_DATA : SAMPLE_TEST_DATA;
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
@@ -15,14 +19,18 @@ export default function SampleTestInstructions() {
         <Pressable onPress={() => router.back()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={22} color="#ffffff" />
         </Pressable>
-        <Text style={styles.headerTitle}>Sample Test Instructions</Text>
+        <Text style={styles.headerTitle}>
+          {isSet30 ? "30-Q Free Mock Instructions" : "Sample Test Instructions"}
+        </Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.card}>
-          <Text style={styles.title}>{SAMPLE_TEST_DATA.title}</Text>
+          <Text style={styles.title}>{testData.title}</Text>
           <Text style={styles.subtitle}>
-            Free sample test to familiarize yourself with the NTA CBT interface.
+            {isSet30
+              ? "Free 30-question mixed mock test drawn from 2023–2026 PYQ papers."
+              : "Free sample test to familiarize yourself with the NTA CBT interface."}
           </Text>
 
           <View style={styles.divider} />
@@ -32,10 +40,10 @@ export default function SampleTestInstructions() {
           </Text>
           <View style={styles.bulletList}>
             <Text style={styles.bullet}>
-              • Total Questions: {SAMPLE_TEST_DATA.totalQuestions}
+              • Total Questions: {testData.totalQuestions}
             </Text>
             <Text style={styles.bullet}>
-              • Duration: {SAMPLE_TEST_DATA.durationMinutes} Minutes
+              • Duration: {testData.durationMinutes} Minutes
             </Text>
             <Text style={styles.bullet}>
               • Correct Answer:{" "}
@@ -52,7 +60,7 @@ export default function SampleTestInstructions() {
           </View>
 
           <Text style={styles.sectionHeading}>Syllabus Covered</Text>
-          {SAMPLE_TEST_DATA.syllabus.map((item, idx) => (
+          {testData.syllabus.map((item, idx) => (
             <Text key={idx} style={styles.syllabusText}>
               ✓ {item}
             </Text>
@@ -60,9 +68,16 @@ export default function SampleTestInstructions() {
 
           <Pressable
             style={styles.startButton}
-            onPress={() => router.push("/sample-test/exam" as any)}
+            onPress={() =>
+              router.push({
+                pathname: "/sample-test/exam" as any,
+                params: isSet30 ? { set: "30" } : {},
+              })
+            }
           >
-            <Text style={styles.startButtonText}>Start Sample Test</Text>
+            <Text style={styles.startButtonText}>
+              {isSet30 ? "Start 30-Question Test" : "Start Sample Test"}
+            </Text>
           </Pressable>
         </View>
       </ScrollView>
