@@ -2,7 +2,7 @@ import type { Session } from "@supabase/supabase-js";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { Alert, View } from "react-native";
+import { Alert, StatusBar as RNStatusBar, View } from "react-native";
 import SplashVideoOverlay from "../components/SplashVideoOverlay";
 import { PremiumAccessProvider } from "../context/PremiumAccessContext";
 import { ThemeProvider, useTheme } from "../context/ThemeContext";
@@ -14,6 +14,11 @@ type AccessState = "loading" | "signedOut" | "checking" | "allowed";
 
 function RootNavigator() {
   const { isDark, colors } = useTheme();
+
+  useEffect(() => {
+    RNStatusBar.setBarStyle(isDark ? "light-content" : "dark-content", true);
+  }, [isDark]);
+
   return (
     <>
       <StatusBar style={isDark ? "light" : "dark"} />

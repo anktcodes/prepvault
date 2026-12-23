@@ -23,6 +23,11 @@
       "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
+    "androidStatusBar": {
+      "barStyle": "dark-content",
+      "backgroundColor": "#f8fafc",
+      "translucent": true
+    },
     "plugins": [
       "expo-router",
       [
@@ -41,7 +46,19 @@
           "color": "#221F73"
         }
       ],
-      "expo-video"
+      "expo-video",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "buildArchs": [
+              "arm64-v8a"
+            ],
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
