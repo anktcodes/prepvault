@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -329,6 +330,49 @@ export default function UpgradeScreen() {
                   Instant activation • 100% Secure payment via Razorpay (UPI,
                   Cards)
                 </Text>
+              </View>
+
+              <View
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 6,
+                  marginTop: 2,
+                }}
+              >
+                <Pressable
+                  onPress={() =>
+                    Linking.openURL("https://prepvaultapp.vercel.app/privacy.html")
+                  }
+                >
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      color: "#2563eb",
+                      textDecorationLine: "underline",
+                    }}
+                  >
+                    Privacy Policy
+                  </Text>
+                </Pressable>
+                <Text style={{ fontSize: 12, color: "#94a3b8" }}>•</Text>
+                <Pressable
+                  onPress={() =>
+                    Linking.openURL("https://prepvaultapp.vercel.app/terms.html")
+                  }
+                >
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      color: "#2563eb",
+                      textDecorationLine: "underline",
+                    }}
+                  >
+                    Terms & Refund Policy
+                  </Text>
+                </Pressable>
               </View>
 
               <Pressable

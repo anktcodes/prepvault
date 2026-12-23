@@ -2,10 +2,12 @@ import type { Session } from "@supabase/supabase-js";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { Alert } from "react-native";
+import { Alert, View } from "react-native";
+import SplashVideoOverlay from "../components/SplashVideoOverlay";
 import { PremiumAccessProvider } from "../context/PremiumAccessContext";
 import { ThemeProvider, useTheme } from "../context/ThemeContext";
 import { getDeviceId } from "../lib/device";
+import { registerPushToken } from "../lib/notifications";
 import { supabase } from "../lib/supabase";
 
 type AccessState = "loading" | "signedOut" | "checking" | "allowed";
@@ -30,6 +32,7 @@ function RootNavigator() {
         <Stack.Screen name="support" options={{ animation: "fade" }} />
         <Stack.Screen name="upgrade" options={{ animation: "slide_from_bottom" }} />
         <Stack.Screen name="login" options={{ animation: "fade" }} />
+        <Stack.Screen name="google-auth" options={{ animation: "fade" }} />
       </Stack>
     </>
   );
@@ -39,6 +42,7 @@ export default function RootLayout() {
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [access, setAccess] = useState<AccessState>("loading");
+  const [showSplashVideo, setShowSplashVideo] = useState(true);
 
   const router = useRouter();
   const segments = useSegments();
@@ -116,6 +120,12 @@ export default function RootLayout() {
     };
   }, [session?.user.id, authReady]);
 
+  // Register Expo push token once the user is signed in & device is verified
+  useEffect(() => {
+    if (access !== "allowed" || !session?.user.id) return;
+    void registerPushToken(session.user.id);
+  }, [access, session?.user.id]);
+
   // Control access to application routes
   useEffect(() => {
     if (access === "loading" || access === "checking") return;
@@ -135,7 +145,12 @@ export default function RootLayout() {
         userId={session?.user.id ?? null}
         enabled={access === "allowed"}
       >
-        <RootNavigator />
+        <View style={{ flex: 1 }}>
+          <RootNavigator />
+          {showSplashVideo && (
+            <SplashVideoOverlay onFinish={() => setShowSplashVideo(false)} />
+          )}
+        </View>
       </PremiumAccessProvider>
     </ThemeProvider>
   );

@@ -20,7 +20,7 @@
       "package": "com.ankit_side.PrepVault"
     },
     "web": {
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -34,7 +34,14 @@
         }
       ],
       "expo-secure-store",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "color": "#221F73"
+        }
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -49,6 +56,12 @@
       "eas": {
         "projectId": "0bd1ab48-a919-4695-af38-947f58562b25"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/0bd1ab48-a919-4695-af38-947f58562b25"
     }
   }
 }

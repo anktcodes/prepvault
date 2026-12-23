@@ -148,6 +148,54 @@ export default function SupportScreen() {
             <Pressable
               style={styles.contactRow}
               onPress={() =>
+                Linking.openURL("https://prepvaultapp.vercel.app/privacy.html")
+              }
+            >
+              <View style={[styles.iconCircle, { backgroundColor: "#f0f9ff" }]}>
+                <Ionicons
+                  name="shield-checkmark-outline"
+                  size={20}
+                  color="#0284c7"
+                />
+              </View>
+              <View style={styles.contactTextGroup}>
+                <Text style={styles.contactLabel}>Privacy Policy</Text>
+                <Text style={styles.contactValue}>
+                  How we protect your account & data
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+            </Pressable>
+
+            <View style={styles.divider} />
+
+            <Pressable
+              style={styles.contactRow}
+              onPress={() =>
+                Linking.openURL("https://prepvaultapp.vercel.app/terms.html")
+              }
+            >
+              <View style={[styles.iconCircle, { backgroundColor: "#f5f3ff" }]}>
+                <Ionicons
+                  name="document-text-outline"
+                  size={20}
+                  color="#7c3aed"
+                />
+              </View>
+              <View style={styles.contactTextGroup}>
+                <Text style={styles.contactLabel}>Terms & Refund Policy</Text>
+                <Text style={styles.contactValue}>
+                  Terms of use & strict no-refund policy
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+            </Pressable>
+
+            <View style={styles.divider} />
+
+            <Pressable
+              style={styles.contactRow}
+              onPress={() =>
                 Linking.openURL(
                   "mailto:contact.prepvault@gmail.com?subject=Account%20Deletion%20Request",
                 )
