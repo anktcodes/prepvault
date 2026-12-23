@@ -63,7 +63,9 @@ export default function HomeScreen() {
       <View
         style={[styles.headerContainer, { backgroundColor: colors.headerBg }]}
       >
-        <View style={[styles.headerTopRow, { justifyContent: "space-between" }]}>
+        <View
+          style={[styles.headerTopRow, { justifyContent: "space-between" }]}
+        >
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <View style={styles.logoBadge}>
               <Text style={styles.logoIcon}>P</Text>
@@ -123,7 +125,9 @@ export default function HomeScreen() {
               paddingVertical: 10,
             }}
           >
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+            >
               <Ionicons
                 name="calendar-outline"
                 size={16}
@@ -223,7 +227,11 @@ export default function HomeScreen() {
                 ]}
               >
                 <View style={[styles.folderIconBox, styles.freeIconBox]}>
-                  <Ionicons name="folder-open-outline" size={20} color="#0284c7" />
+                  <Ionicons
+                    name="folder-open-outline"
+                    size={20}
+                    color="#0284c7"
+                  />
                 </View>
                 <Text style={[styles.folderName, { color: colors.text }]}>
                   Sample Papers & Notes
@@ -250,7 +258,7 @@ export default function HomeScreen() {
                   <Ionicons name="create-outline" size={20} color="#16a34a" />
                 </View>
                 <Text style={[styles.folderName, { color: colors.text }]}>
-                  25-Question Free Mock Test
+                  Free Mock Test 1
                 </Text>
                 <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
               </View>
@@ -279,7 +287,7 @@ export default function HomeScreen() {
                   <Ionicons name="flash-outline" size={20} color="#16a34a" />
                 </View>
                 <Text style={[styles.folderName, { color: colors.text }]}>
-                  30-Question Free Mock Test
+                  Free Mock Test 2
                 </Text>
                 <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
               </View>
@@ -391,9 +399,13 @@ export default function HomeScreen() {
                       />
                     </View>
                     <Text style={[styles.folderName, { color: colors.text }]}>
-                      2026, 2025, 2024, 2023, 2022
+                      All PYQ Papers (2022–2026)
                     </Text>
-                    <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+                    <Ionicons
+                      name="chevron-forward"
+                      size={18}
+                      color="#94a3b8"
+                    />
                   </View>
                 </Pressable>
 
@@ -412,12 +424,20 @@ export default function HomeScreen() {
                     ]}
                   >
                     <View style={styles.folderIconBox}>
-                      <Ionicons name="layers-outline" size={20} color="#2563eb" />
+                      <Ionicons
+                        name="layers-outline"
+                        size={20}
+                        color="#2563eb"
+                      />
                     </View>
                     <Text style={[styles.folderName, { color: colors.text }]}>
                       Maths, Computer, Reasoning
                     </Text>
-                    <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+                    <Ionicons
+                      name="chevron-forward"
+                      size={18}
+                      color="#94a3b8"
+                    />
                   </View>
                 </Pressable>
 
@@ -436,12 +456,20 @@ export default function HomeScreen() {
                     ]}
                   >
                     <View style={styles.folderIconBox}>
-                      <Ionicons name="timer-outline" size={20} color="#2563eb" />
+                      <Ionicons
+                        name="timer-outline"
+                        size={20}
+                        color="#2563eb"
+                      />
                     </View>
                     <Text style={[styles.folderName, { color: colors.text }]}>
-                      6 Full-Length Tests (2022–2026)
+                      Full-Length Mock Tests
                     </Text>
-                    <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+                    <Ionicons
+                      name="chevron-forward"
+                      size={18}
+                      color="#94a3b8"
+                    />
                   </View>
                 </Pressable>
 
@@ -465,7 +493,11 @@ export default function HomeScreen() {
                     <Text style={[styles.folderName, { color: colors.text }]}>
                       Randomize Mock Test (75 Q)
                     </Text>
-                    <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+                    <Ionicons
+                      name="chevron-forward"
+                      size={18}
+                      color="#94a3b8"
+                    />
                   </View>
                 </Pressable>
               </View>
