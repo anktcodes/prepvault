@@ -3,6 +3,7 @@ import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { Alert, StatusBar as RNStatusBar, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SplashVideoOverlay from "../components/SplashVideoOverlay";
 import { PremiumAccessProvider } from "../context/PremiumAccessContext";
 import { ThemeProvider, useTheme } from "../context/ThemeContext";
@@ -14,14 +15,25 @@ type AccessState = "loading" | "signedOut" | "checking" | "allowed";
 
 function RootNavigator() {
   const { isDark, colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const segments = useSegments();
+  const rootRoute = segments[0] as string | undefined;
+  const hasDarkHeader =
+    rootRoute !== "reader" &&
+    rootRoute !== "login" &&
+    rootRoute !== "google-auth";
+  const barIsLight = hasDarkHeader ? true : isDark;
 
   useEffect(() => {
-    RNStatusBar.setBarStyle(isDark ? "light-content" : "dark-content", true);
-  }, [isDark]);
+    RNStatusBar.setBarStyle(
+      barIsLight ? "light-content" : "dark-content",
+      true,
+    );
+  }, [barIsLight]);
 
   return (
     <>
-      <StatusBar style={isDark ? "light" : "dark"} />
+      <StatusBar style={barIsLight ? "light" : "dark"} />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -39,6 +51,19 @@ function RootNavigator() {
         <Stack.Screen name="login" options={{ animation: "fade" }} />
         <Stack.Screen name="google-auth" options={{ animation: "fade" }} />
       </Stack>
+      {hasDarkHeader && insets.top > 0 && (
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: insets.top,
+            backgroundColor: colors.headerBg,
+          }}
+        />
+      )}
     </>
   );
 }
