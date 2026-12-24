@@ -14,7 +14,8 @@
         <img src="./assets/logo.png" alt="PrepVault Logo" />
         <span>PrepVault</span>
       </a>
-      <nav class="nav-links">
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="nav-links" id="nav-links">
         <a href="./index.html">Home</a>
         <a href="./privacy.html" class="active">Privacy</a>
         <a href="./terms.html">Terms &amp; Refund</a>
@@ -108,5 +109,19 @@
       </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById("nav-toggle");
+      var nav = document.getElementById("nav-links");
+      if (toggle && nav) {
+        toggle.addEventListener("click", function () {
+          var isOpen = nav.classList.toggle("open");
+          toggle.setAttribute("aria-expanded", String(isOpen));
+          toggle.textContent = isOpen ? "✕" : "☰";
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

@@ -15,7 +15,8 @@
         <img src="./assets/logo.png" alt="PrepVault Logo" />
         <span>PrepVault</span>
       </a>
-      <nav class="nav-links">
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="nav-links" id="nav-links">
         <a href="#features">Features</a>
         <a href="#download">Download</a>
         <a href="./privacy.html">Privacy</a>
@@ -40,7 +41,7 @@
           distraction-free Android app.
         </p>
         <div class="hero-actions">
-          <a href="https://github.com/anktcodes/prepvault/releases/download/app/PrepVault-v1.0.0-arm64-v8a.apk" class="btn btn-primary" download>
+          <a href="https://github.com/anktcodes/prepvault/releases/download/app/PrepVault-v1.1.0-arm64-v8a.apk" class="btn btn-primary" download>
             Download Latest APK
           </a>
           <a href="#features" class="btn btn-secondary">
@@ -48,7 +49,7 @@
           </a>
         </div>
         <p class="apk-meta">
-          Android APK • Version 1.0.0 • Free 25-Question Sample Test &amp; Notes Included
+          Android APK • Version 1.1.0 • Free Sample Tests &amp; Notes Included
         </p>
         <p class="apk-meta" style="margin-top: 8px; opacity: 0.9;">
           Android may show a standard Play Protect scan because PrepVault is downloaded directly instead of the Play Store. Tap <strong>Scan app</strong> to verify and install safely.
@@ -135,7 +136,7 @@
               Android may show a standard Play Protect scan because PrepVault is downloaded directly instead of the Play Store. Tap <strong>Scan app</strong> to verify and install safely.
             </p>
           </div>
-          <a href="https://github.com/anktcodes/prepvault/releases/download/app/PrepVault-v1.0.0-arm64-v8a.apk" class="btn btn-primary" download>
+          <a href="https://github.com/anktcodes/prepvault/releases/download/app/PrepVault-v1.1.0-arm64-v8a.apk" class="btn btn-primary" download>
             Download APK (Android)
           </a>
         </div>
@@ -200,6 +201,23 @@
       }
       var yr = document.getElementById("year");
       if (yr) yr.textContent = String(now.getFullYear());
+
+      var toggle = document.getElementById("nav-toggle");
+      var nav = document.getElementById("nav-links");
+      if (toggle && nav) {
+        toggle.addEventListener("click", function () {
+          var isOpen = nav.classList.toggle("open");
+          toggle.setAttribute("aria-expanded", String(isOpen));
+          toggle.textContent = isOpen ? "✕" : "☰";
+        });
+        nav.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            nav.classList.remove("open");
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.textContent = "☰";
+          });
+        });
+      }
     })();
   </script>
 </body>
