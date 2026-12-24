@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { usePremiumAccess } from "../context/PremiumAccessContext";
 import { useThemedStyles } from "../context/ThemeContext";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";

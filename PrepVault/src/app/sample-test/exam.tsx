@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import ZoomableQuestionImage from "../../components/ZoomableQuestionImage";
 import { useThemedStyles } from "../../context/ThemeContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";

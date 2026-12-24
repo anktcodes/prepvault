@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import {
@@ -132,6 +132,7 @@ export default function UpgradeScreen() {
   const [completed, setCompleted] = useState(false);
   const verifyingRef = useRef(false);
   const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const couponYRef = useRef(0);
   const [couponInput, setCouponInput] = useState("");
   const [applyingCoupon, setApplyingCoupon] = useState(false);
   const [couponError, setCouponError] = useState<string | null>(null);
@@ -296,7 +297,6 @@ export default function UpgradeScreen() {
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 24}
       >
         <ScrollView
           ref={scrollViewRef}
@@ -354,7 +354,12 @@ export default function UpgradeScreen() {
               </Pressable>
             </View>
           ) : (
-            <View style={styles.ctaContainer}>
+            <View
+              style={styles.ctaContainer}
+              onLayout={(e) => {
+                couponYRef.current = e.nativeEvent.layout.y;
+              }}
+            >
               {/* Discount / Referral Code Box */}
               <View style={styles.couponCard}>
                 <Text style={styles.couponLabel}>Have a discount code?</Text>
@@ -379,7 +384,7 @@ export default function UpgradeScreen() {
                   <View style={styles.couponRow}>
                     <TextInput
                       style={styles.couponInput}
-                      placeholder="Enter code (e.g. SAVE15)"
+                      placeholder="Enter code"
                       placeholderTextColor="#94a3b8"
                       autoCapitalize="characters"
                       autoCorrect={false}
@@ -390,7 +395,10 @@ export default function UpgradeScreen() {
                       }}
                       onFocus={() => {
                         setTimeout(() => {
-                          scrollViewRef.current?.scrollToEnd({ animated: true });
+                          scrollViewRef.current?.scrollTo({
+                            y: Math.max(0, couponYRef.current - 12),
+                            animated: true,
+                          });
                         }, 180);
                       }}
                     />
