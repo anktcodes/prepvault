@@ -4,13 +4,16 @@ import { useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
   Linking,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
+  type ScrollViewInstance,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
@@ -128,6 +131,7 @@ export default function UpgradeScreen() {
   const [verifying, setVerifying] = useState(false);
   const [completed, setCompleted] = useState(false);
   const verifyingRef = useRef(false);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const [couponInput, setCouponInput] = useState("");
   const [applyingCoupon, setApplyingCoupon] = useState(false);
   const [couponError, setCouponError] = useState<string | null>(null);
@@ -289,10 +293,17 @@ export default function UpgradeScreen() {
         </Text>
       </View>
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 24}
       >
+        <ScrollView
+          ref={scrollViewRef}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
         <View style={styles.main}>
           <View style={styles.priceCard}>
             <View style={styles.lifetimePill}>
@@ -376,6 +387,11 @@ export default function UpgradeScreen() {
                       onChangeText={(text) => {
                         setCouponInput(text.toUpperCase());
                         if (couponError) setCouponError(null);
+                      }}
+                      onFocus={() => {
+                        setTimeout(() => {
+                          scrollViewRef.current?.scrollToEnd({ animated: true });
+                        }, 180);
                       }}
                     />
                     <Pressable
@@ -493,6 +509,7 @@ export default function UpgradeScreen() {
           )}
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
