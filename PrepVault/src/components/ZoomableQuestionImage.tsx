@@ -1,12 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   Image,
   Modal,
   Pressable,
   StyleSheet,
   Text,
   View,
+  type ImageLoadEvent,
   type ImageSourcePropType,
 } from "react-native";
 import {
@@ -19,9 +21,15 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
+import {
+  ensureQuestionImageCached,
+  getCachedQuestionImageUriSync,
+  isRemoteQuestionImage,
+  type RemoteQuestionImageSource,
+} from "../lib/questionImageCache";
 
 interface ZoomableQuestionImageProps {
-  source: ImageSourcePropType;
+  source: ImageSourcePropType | RemoteQuestionImageSource;
   fallbackAspectRatio?: number;
   onError?: () => void;
 }
@@ -33,6 +41,15 @@ export default function ZoomableQuestionImage({
 }: ZoomableQuestionImageProps) {
   const [modalVisible, setModalVisible] = useState(false);
 
+  const remotePath = isRemoteQuestionImage(source) ? source.storagePath : null;
+  const [resolvedUri, setResolvedUri] = useState<string | null>(() =>
+    remotePath ? getCachedQuestionImageUriSync(remotePath) : null,
+  );
+  const [loadingRemote, setLoadingRemote] = useState<boolean>(
+    () => remotePath !== null && !getCachedQuestionImageUriSync(remotePath),
+  );
+  const [dynamicRatio, setDynamicRatio] = useState<number | null>(null);
+
   const scale = useSharedValue(1);
   const savedScale = useSharedValue(1);
   const translateX = useSharedValue(0);
@@ -40,11 +57,84 @@ export default function ZoomableQuestionImage({
   const savedX = useSharedValue(0);
   const savedY = useSharedValue(0);
 
-  const resolved = Image.resolveAssetSource(source);
-  const aspectRatio =
-    resolved?.width && resolved?.height
-      ? resolved.width / resolved.height
-      : fallbackAspectRatio;
+  // Resolve remote Supabase image from local persistent cache (or download lazily)
+  useEffect(() => {
+    setDynamicRatio(null);
+    if (!remotePath) {
+      setResolvedUri(null);
+      setLoadingRemote(false);
+      return;
+    }
+
+    const syncUri = getCachedQuestionImageUriSync(remotePath);
+    if (syncUri) {
+      setResolvedUri(syncUri);
+      setLoadingRemote(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoadingRemote(true);
+    setResolvedUri(null);
+
+    ensureQuestionImageCached(remotePath).then((uri) => {
+      if (cancelled) return;
+      if (uri) {
+        setResolvedUri(uri);
+        setLoadingRemote(false);
+      } else {
+        setLoadingRemote(false);
+        onError?.();
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [remotePath]);
+
+  // Measure remote/local file:// image dimensions dynamically
+  useEffect(() => {
+    if (!resolvedUri) return;
+    let cancelled = false;
+    Image.getSize(
+      resolvedUri,
+      (width, height) => {
+        if (!cancelled && width > 0 && height > 0) {
+          setDynamicRatio(width / height);
+        }
+      },
+      () => {
+        // Fallback ratio will be used until onLoad provides dimensions
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [resolvedUri]);
+
+  const effectiveSource: ImageSourcePropType | null = remotePath
+    ? resolvedUri
+      ? { uri: resolvedUri }
+      : null
+    : (source as ImageSourcePropType);
+
+  let aspectRatio = fallbackAspectRatio;
+  if (dynamicRatio && dynamicRatio > 0) {
+    aspectRatio = dynamicRatio;
+  } else if (!remotePath && effectiveSource) {
+    const resolved = Image.resolveAssetSource(effectiveSource);
+    if (resolved?.width && resolved?.height) {
+      aspectRatio = resolved.width / resolved.height;
+    }
+  }
+
+  const handleLoad = (e: ImageLoadEvent) => {
+    const { width, height } = e.nativeEvent?.source ?? {};
+    if (width > 0 && height > 0) {
+      setDynamicRatio(width / height);
+    }
+  };
 
   const resetZoom = () => {
     scale.value = withTiming(1);
@@ -56,6 +146,7 @@ export default function ZoomableQuestionImage({
   };
 
   const openModal = () => {
+    if (!effectiveSource) return;
     scale.value = 1;
     savedScale.value = 1;
     translateX.value = 0;
@@ -124,13 +215,23 @@ export default function ZoomableQuestionImage({
     ],
   }));
 
+  if (loadingRemote || !effectiveSource) {
+    return (
+      <View style={styles.loadingBox}>
+        <ActivityIndicator size="small" color="#2563eb" />
+        <Text style={styles.loadingText}>Loading question...</Text>
+      </View>
+    );
+  }
+
   return (
     <>
       <Pressable onPress={openModal} style={styles.inlinePress}>
         <Image
-          source={source}
+          source={effectiveSource}
           style={[styles.inlineImage, { aspectRatio }]}
           resizeMode="contain"
+          onLoad={handleLoad}
           onError={onError}
         />
         <View style={styles.zoomHint}>
@@ -167,7 +268,7 @@ export default function ZoomableQuestionImage({
             <Animated.View style={[styles.zoomStage, animatedStyle]}>
               <View style={styles.modalImageCard}>
                 <Image
-                  source={source}
+                  source={effectiveSource}
                   style={[styles.modalImage, { aspectRatio }]}
                   resizeMode="contain"
                 />
@@ -181,6 +282,18 @@ export default function ZoomableQuestionImage({
 }
 
 const styles = StyleSheet.create({
+  loadingBox: {
+    width: "100%",
+    minHeight: 110,
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 8,
+  },
+  loadingText: {
+    fontSize: 12,
+    color: "#64748b",
+    fontWeight: "500",
+  },
   inlinePress: {
     width: "100%",
     position: "relative",

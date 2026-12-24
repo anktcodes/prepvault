@@ -6,14 +6,21 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../components/BottomNav";
 import { usePremiumAccess } from "../context/PremiumAccessContext";
 import { useTheme } from "../context/ThemeContext";
-import { supabase } from "../lib/supabase";
+import {
+  fetchAndCacheProfile,
+  getMemoryProfile,
+  getStoredProfile,
+} from "../lib/profileCache";
 
 export default function HomeScreen() {
   const router = useRouter();
   const { status } = usePremiumAccess();
   const { colors, isDark, toggleTheme } = useTheme();
   const isPaid = status === "paid";
-  const [userName, setUserName] = useState<string>("user");
+  const [userName, setUserName] = useState<string>(() => {
+    const cached = getMemoryProfile();
+    return cached?.full_name ? cached.full_name.split(" ")[0] : "user";
+  });
 
   // Days until next March 2 (CUET PG SCQP09 target date)
   const daysToExam = (() => {
@@ -28,30 +35,23 @@ export default function HomeScreen() {
   })();
 
   useEffect(() => {
+    let active = true;
     async function fetchUserData() {
-      try {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        if (!user) return;
-
-        // Fetch user profile name
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("full_name")
-          .eq("id", user.id)
-          .single();
-
-        if (profile?.full_name) {
-          setUserName(profile.full_name.split(" ")[0]);
-        } else if (user.user_metadata?.full_name) {
-          setUserName(user.user_metadata.full_name.split(" ")[0]);
+      if (!getMemoryProfile()) {
+        const stored = await getStoredProfile();
+        if (active && stored?.full_name) {
+          setUserName(stored.full_name.split(" ")[0]);
         }
-      } catch (error) {
-        console.error("Error fetching user data:", error);
+      }
+      const profile = await fetchAndCacheProfile(false);
+      if (active && profile?.full_name) {
+        setUserName(profile.full_name.split(" ")[0]);
       }
     }
     fetchUserData();
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
@@ -360,7 +360,7 @@ export default function HomeScreen() {
                         { color: colors.textMuted },
                       ]}
                     >
-                      5 PYQ Years • Topicwise • 6 Full Mocks
+                      All PYQ Years • Topicwise • Full Mocks
                     </Text>
                     <View style={styles.lockCtaPill}>
                       <Text style={styles.lockCtaPillText}>

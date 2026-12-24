@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "923974833856",
+    "project_id": "anktcodes-ytclone",
+    "storage_bucket": "anktcodes-ytclone.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:923974833856:android:38a6660257eb3b16a7ff25",
+        "android_client_info": {
+          "package_name": "com.ankit_side.PrepVault"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCmpFkpdXQzGmaw3_m8AVGN4a7mkJzrpjU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

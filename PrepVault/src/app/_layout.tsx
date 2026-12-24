@@ -1,4 +1,5 @@
 import type { Session } from "@supabase/supabase-js";
+import * as Updates from "expo-updates";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
@@ -9,6 +10,9 @@ import { PremiumAccessProvider } from "../context/PremiumAccessContext";
 import { ThemeProvider, useTheme } from "../context/ThemeContext";
 import { getDeviceId } from "../lib/device";
 import { registerPushToken } from "../lib/notifications";
+import { getStoredProfile } from "../lib/profileCache";
+import { prefetchAllQuestionImages } from "../lib/questionImageCache";
+import { ALL_QUESTION_IMAGE_PATHS } from "../constants/mockTestData";
 import { supabase } from "../lib/supabase";
 
 type AccessState = "loading" | "signedOut" | "checking" | "allowed";
@@ -76,6 +80,48 @@ export default function RootLayout() {
 
   const router = useRouter();
   const segments = useSegments();
+
+  // Preload cached profile into memory immediately so Home/Profile don't flash
+  useEffect(() => {
+    void getStoredProfile();
+  }, []);
+
+  // Check for EAS OTA updates and prompt user to restart once downloaded
+  useEffect(() => {
+    if (__DEV__ || !Updates.isEnabled) return;
+
+    let cancelled = false;
+    async function checkOtaUpdate() {
+      try {
+        const update = await Updates.checkForUpdateAsync();
+        if (!update.isAvailable || cancelled) return;
+
+        await Updates.fetchUpdateAsync();
+        if (cancelled) return;
+
+        Alert.alert(
+          "Update Ready",
+          "A new version of PrepVault has been downloaded. Restart now to apply the latest changes?",
+          [
+            { text: "Later", style: "cancel" },
+            {
+              text: "Restart Now",
+              onPress: () => {
+                void Updates.reloadAsync();
+              },
+            },
+          ],
+        );
+      } catch (error) {
+        console.warn("OTA update check skipped:", error);
+      }
+    }
+
+    void checkOtaUpdate();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Listen for authentication changes
   useEffect(() => {
@@ -150,10 +196,11 @@ export default function RootLayout() {
     };
   }, [session?.user.id, authReady]);
 
-  // Register Expo push token once the user is signed in & device is verified
+  // Register Expo push token & prefetch question images once user is signed in
   useEffect(() => {
     if (access !== "allowed" || !session?.user.id) return;
     void registerPushToken(session.user.id);
+    void prefetchAllQuestionImages(ALL_QUESTION_IMAGE_PATHS);
   }, [access, session?.user.id]);
 
   // Control access to application routes

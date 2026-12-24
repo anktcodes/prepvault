@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import {
   Alert,
   Image,
+  Linking,
   Modal,
   Pressable,
   ScrollView,
@@ -15,60 +16,50 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../components/BottomNav";
 import { usePremiumAccess } from "../context/PremiumAccessContext";
+import {
+  clearProfileCache,
+  fetchAndCacheProfile,
+  getMemoryProfile,
+  getStoredProfile,
+  type CachedProfile,
+} from "../lib/profileCache";
 import { supabase } from "../lib/supabase";
-
-type UserProfile = {
-  full_name: string | null;
-  email: string | null;
-  avatar_url: string | null;
-};
 
 export default function ProfileScreen() {
   const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const { status } = usePremiumAccess();
   const isPaid = status === "paid";
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [profile, setProfile] = useState<CachedProfile | null>(() =>
+    getMemoryProfile(),
+  );
   const [aboutModalVisible, setAboutModalVisible] = useState<boolean>(false);
 
   useEffect(() => {
+    let active = true;
+
     async function loadUserData() {
-      try {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        if (!user) return;
-
-        // Fetch profile details from public.profiles table
-        const { data: profileData } = await supabase
-          .from("profiles")
-          .select("full_name, email, avatar_url")
-          .eq("id", user.id)
-          .single();
-
-        if (profileData && (profileData.full_name || profileData.avatar_url)) {
-          setProfile(profileData);
-        } else {
-          setProfile({
-            full_name:
-              user.user_metadata?.full_name ||
-              user.user_metadata?.name ||
-              "PrepVault User",
-            email: user.email || "",
-            avatar_url:
-              user.user_metadata?.avatar_url ||
-              user.user_metadata?.picture ||
-              null,
-          });
+      if (!getMemoryProfile()) {
+        const stored = await getStoredProfile();
+        if (active && stored) {
+          setProfile(stored);
         }
-      } catch (error) {
-        console.error("Error loading user profile:", error);
+      }
+
+      const fresh = await fetchAndCacheProfile(false);
+      if (active && fresh) {
+        setProfile(fresh);
       }
     }
+
     loadUserData();
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function handleSignOut() {
+    await clearProfileCache();
     const { error } = await supabase.auth.signOut();
     if (error) {
       Alert.alert("Error", error.message);
@@ -180,6 +171,46 @@ export default function ProfileScreen() {
                 <Text style={styles.versionText}>v2.0.0</Text>
                 <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
               </View>
+            </View>
+          </Pressable>
+
+          {/* Privacy Policy */}
+          <Pressable
+            style={styles.card}
+            onPress={() =>
+              Linking.openURL("https://prepvaultapp.vercel.app/privacy.html")
+            }
+          >
+            <View style={styles.rowBetween}>
+              <View style={styles.labelGroup}>
+                <Ionicons
+                  name="shield-checkmark-outline"
+                  size={22}
+                  color="#0284c7"
+                />
+                <Text style={styles.cardTitle}>Privacy Policy</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+            </View>
+          </Pressable>
+
+          {/* Terms & Refund Policy */}
+          <Pressable
+            style={styles.card}
+            onPress={() =>
+              Linking.openURL("https://prepvaultapp.vercel.app/terms.html")
+            }
+          >
+            <View style={styles.rowBetween}>
+              <View style={styles.labelGroup}>
+                <Ionicons
+                  name="document-text-outline"
+                  size={22}
+                  color="#7c3aed"
+                />
+                <Text style={styles.cardTitle}>Terms & Refund Policy</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
             </View>
           </Pressable>
 

@@ -63,3 +63,10 @@ create policy "Authenticated users can read notifications"
 
 create index if not exists idx_push_tokens_user_id on public.push_tokens (user_id);
 create index if not exists idx_notifications_created_at on public.notifications (created_at desc);
+
+-- Explicit table grants (required for Edge Function service_role & app authenticated role)
+grant select, insert, update, delete on public.push_tokens to authenticated;
+grant select on public.push_tokens to service_role;
+grant select on public.notifications to authenticated;
+grant select, update on public.notifications to service_role;
+grant select on public.user_access to service_role;

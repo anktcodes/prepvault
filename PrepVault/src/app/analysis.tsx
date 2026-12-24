@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { usePremiumAccess } from "../context/PremiumAccessContext";
 import { useThemedStyles } from "../context/ThemeContext";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
@@ -52,6 +53,8 @@ function formatDate(iso: string): string {
 
 export default function TestsAnalysisScreen() {
   const styles = useThemedStyles(baseStyles);
+  const { status } = usePremiumAccess();
+  const isPaid = status === "paid";
   const router = useRouter();
   const params = useLocalSearchParams<{ attemptId?: string }>();
   const [attempts, setAttempts] = useState<MockAttemptRecord[]>([]);
@@ -210,23 +213,25 @@ export default function TestsAnalysisScreen() {
               Complete breakdown of your mock test attempts
             </Text>
           </View>
-          <Pressable
-            onPress={() => router.push("/bookmarks" as any)}
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 6,
-              backgroundColor: "rgba(255,255,255,0.14)",
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-              borderRadius: 20,
-            }}
-          >
-            <Ionicons name="bookmark" size={15} color="#fbbf24" />
-            <Text style={{ color: "#ffffff", fontSize: 12, fontWeight: "700" }}>
-              Saved ({bookmarkKeys.size})
-            </Text>
-          </Pressable>
+          {isPaid && (
+            <Pressable
+              onPress={() => router.push("/bookmarks" as any)}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 6,
+                backgroundColor: "rgba(255,255,255,0.14)",
+                paddingHorizontal: 12,
+                paddingVertical: 8,
+                borderRadius: 20,
+              }}
+            >
+              <Ionicons name="bookmark" size={15} color="#fbbf24" />
+              <Text style={{ color: "#ffffff", fontSize: 12, fontWeight: "700" }}>
+                Saved ({bookmarkKeys.size})
+              </Text>
+            </Pressable>
+          )}
         </View>
       </View>
 
@@ -235,7 +240,29 @@ export default function TestsAnalysisScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.main}>
-          {attempts.length === 0 ? (
+          {!isPaid ? (
+            <View style={styles.emptyCard}>
+              <View
+                style={[styles.emptyIconBox, { backgroundColor: "#fef3c7" }]}
+              >
+                <Ionicons name="lock-closed" size={32} color="#d97706" />
+              </View>
+              <Text style={styles.emptyTitle}>Premium Analysis Locked</Text>
+              <Text style={styles.emptySubtitle}>
+                Upgrade to PrepVault Premium (₹99 one-time) to unlock complete
+                Tests Analysis, section-wise accuracy breakdowns,
+                question-by-question reviews, and bookmarks.
+              </Text>
+              <Pressable
+                style={styles.emptyButton}
+                onPress={() => router.push("/upgrade" as any)}
+              >
+                <Text style={styles.emptyButtonText}>
+                  Buy Premium to Unlock — ₹99
+                </Text>
+              </Pressable>
+            </View>
+          ) : attempts.length === 0 ? (
             <View style={styles.emptyCard}>
               <View style={styles.emptyIconBox}>
                 <Ionicons
