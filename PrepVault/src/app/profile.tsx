@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useThemedStyles } from "../context/ThemeContext";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
@@ -16,6 +15,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../components/BottomNav";
 import { usePremiumAccess } from "../context/PremiumAccessContext";
+import { useThemedStyles } from "../context/ThemeContext";
 import {
   clearProfileCache,
   fetchAndCacheProfile,
@@ -146,9 +146,7 @@ export default function ProfileScreen() {
                 style={styles.upgradeButton}
                 onPress={() => router.push("/upgrade")}
               >
-                <Text style={styles.upgradeButtonText}>
-                  Upgrade to Premium
-                </Text>
+                <Text style={styles.upgradeButtonText}>Upgrade to Premium</Text>
               </Pressable>
             </View>
           )}
@@ -168,7 +166,7 @@ export default function ProfileScreen() {
                 <Text style={styles.cardTitle}>About App</Text>
               </View>
               <View style={styles.versionContainer}>
-                <Text style={styles.versionText}>v2.0.0</Text>
+                <Text style={styles.versionText}>v1.1.2</Text>
                 <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
               </View>
             </View>

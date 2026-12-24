@@ -68,18 +68,32 @@ serve(async (req: Request) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    const { error: paymentUpdateError } = await supabaseAdmin
-      .from("payments")
-      .update({
-        razorpay_payment_id,
-        razorpay_signature,
-        status: "paid",
-        email: user.email,
-      })
-      .eq("razorpay_order_id", razorpay_order_id);
+    const { data: updatedPayment, error: paymentUpdateError } =
+      await supabaseAdmin
+        .from("payments")
+        .update({
+          razorpay_payment_id,
+          razorpay_signature,
+          status: "paid",
+          email: user.email,
+        })
+        .eq("razorpay_order_id", razorpay_order_id)
+        .select("discount_code")
+        .maybeSingle();
 
     if (paymentUpdateError) {
       throw new Error(`Failed to update payment: ${paymentUpdateError.message}`);
+    }
+
+    // Only increment coupon usage count after signature verification succeeds
+    if (updatedPayment?.discount_code) {
+      const { error: incError } = await supabaseAdmin.rpc(
+        "increment_discount_code_usage",
+        { p_code: updatedPayment.discount_code },
+      );
+      if (incError) {
+        console.error("Failed to increment discount code usage:", incError);
+      }
     }
 
     const { error: accessUpsertError } = await supabaseAdmin
@@ -90,6 +104,7 @@ serve(async (req: Request) => {
           email: user.email,
           is_paid: true,
           purchased_at: new Date().toISOString(),
+          discount_code: updatedPayment?.discount_code ?? null,
         },
         { onConflict: "user_id" },
       );

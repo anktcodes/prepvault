@@ -9,6 +9,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -17,7 +18,9 @@ import { usePremiumAccess } from "../context/PremiumAccessContext";
 import { useThemedStyles } from "../context/ThemeContext";
 import {
   createPaymentOrder,
+  validateCoupon,
   verifyPayment,
+  type CouponValidationResult,
   type RazorpayOrder,
   type RazorpayPaymentResponse,
 } from "../lib/payments";
@@ -125,11 +128,53 @@ export default function UpgradeScreen() {
   const [verifying, setVerifying] = useState(false);
   const [completed, setCompleted] = useState(false);
   const verifyingRef = useRef(false);
+  const [couponInput, setCouponInput] = useState("");
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [appliedCoupon, setAppliedCoupon] = useState<Extract<
+    CouponValidationResult,
+    { valid: true }
+  > | null>(null);
+
+  const finalPriceInr = appliedCoupon
+    ? Math.round(appliedCoupon.final_amount / 100)
+    : 99;
+
+  async function handleApplyCoupon() {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) {
+      setCouponError("Please enter a discount code");
+      return;
+    }
+
+    try {
+      setApplyingCoupon(true);
+      setCouponError(null);
+      const res = await validateCoupon(code);
+      if (res.valid) {
+        setAppliedCoupon(res);
+        setCouponInput(res.code);
+      } else {
+        setAppliedCoupon(null);
+        setCouponError(res.error || "Invalid or expired code");
+      }
+    } catch {
+      setCouponError("Could not verify code. Please try again.");
+    } finally {
+      setApplyingCoupon(false);
+    }
+  }
+
+  function handleRemoveCoupon() {
+    setAppliedCoupon(null);
+    setCouponError(null);
+    setCouponInput("");
+  }
 
   async function startPayment() {
     try {
       setLoading(true);
-      const newOrder = await createPaymentOrder();
+      const newOrder = await createPaymentOrder(appliedCoupon?.code);
       const { data } = await supabase.auth.getUser();
       setCheckoutHtml(buildCheckoutHtml(newOrder, data.user?.email));
     } catch (error) {
@@ -299,6 +344,61 @@ export default function UpgradeScreen() {
             </View>
           ) : (
             <View style={styles.ctaContainer}>
+              {/* Discount / Referral Code Box */}
+              <View style={styles.couponCard}>
+                <Text style={styles.couponLabel}>Have a discount code?</Text>
+                {appliedCoupon ? (
+                  <View style={styles.appliedPill}>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={styles.appliedTitle}>
+                        {appliedCoupon.code} applied —{" "}
+                        {appliedCoupon.discount_percent}% off
+                      </Text>
+                      <Text style={styles.appliedSub}>
+                        You save ₹
+                        {Math.round(appliedCoupon.discount_amount / 100)} on
+                        this order
+                      </Text>
+                    </View>
+                    <Pressable onPress={handleRemoveCoupon} hitSlop={8}>
+                      <Text style={styles.removeText}>Remove</Text>
+                    </Pressable>
+                  </View>
+                ) : (
+                  <View style={styles.couponRow}>
+                    <TextInput
+                      style={styles.couponInput}
+                      placeholder="Enter code (e.g. SAVE15)"
+                      placeholderTextColor="#94a3b8"
+                      autoCapitalize="characters"
+                      autoCorrect={false}
+                      value={couponInput}
+                      onChangeText={(text) => {
+                        setCouponInput(text.toUpperCase());
+                        if (couponError) setCouponError(null);
+                      }}
+                    />
+                    <Pressable
+                      style={[
+                        styles.applyButton,
+                        applyingCoupon && { opacity: 0.7 },
+                      ]}
+                      onPress={handleApplyCoupon}
+                      disabled={applyingCoupon}
+                    >
+                      {applyingCoupon ? (
+                        <ActivityIndicator size="small" color="#ffffff" />
+                      ) : (
+                        <Text style={styles.applyButtonText}>Apply</Text>
+                      )}
+                    </Pressable>
+                  </View>
+                )}
+                {couponError ? (
+                  <Text style={styles.couponError}>{couponError}</Text>
+                ) : null}
+              </View>
+
               <Pressable
                 style={styles.button}
                 onPress={startPayment}
@@ -314,7 +414,15 @@ export default function UpgradeScreen() {
                       color="#ffffff"
                     />
                     <Text style={styles.buttonText}>
-                      Unlock Everything for ₹99
+                      {appliedCoupon ? (
+                        <>
+                          Unlock Everything for{" "}
+                          <Text style={styles.strikePrice}>₹99</Text> ₹
+                          {finalPriceInr}
+                        </>
+                      ) : (
+                        "Unlock Everything for ₹99"
+                      )}
                     </Text>
                   </View>
                 )}
@@ -563,4 +671,83 @@ const baseStyles = StyleSheet.create({
     alignItems: "center",
   },
   statusText: { marginTop: 12, color: "#1e293b", fontWeight: "600" },
+  couponCard: {
+    backgroundColor: "#ffffff",
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    padding: 14,
+    gap: 10,
+  },
+  couponLabel: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#1e293b",
+  },
+  couponRow: {
+    flexDirection: "row",
+    gap: 8,
+    alignItems: "center",
+  },
+  couponInput: {
+    flex: 1,
+    backgroundColor: "#f8fafc",
+    borderWidth: 1,
+    borderColor: "#cbd5e1",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#1e293b",
+  },
+  applyButton: {
+    backgroundColor: "#1e1b4b",
+    borderRadius: 10,
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    justifyContent: "center",
+    alignItems: "center",
+    minWidth: 74,
+  },
+  applyButtonText: {
+    color: "#ffffff",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  appliedPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: "#dcfce7",
+    borderWidth: 1,
+    borderColor: "#bbf7d0",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  appliedTitle: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#166534",
+  },
+  appliedSub: {
+    fontSize: 11,
+    color: "#15803d",
+  },
+  removeText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#dc2626",
+  },
+  couponError: {
+    fontSize: 12,
+    color: "#dc2626",
+    fontWeight: "500",
+  },
+  strikePrice: {
+    textDecorationLine: "line-through",
+    opacity: 0.75,
+    fontWeight: "500",
+  },
 });
