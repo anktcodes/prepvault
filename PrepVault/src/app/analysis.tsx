@@ -249,16 +249,16 @@ export default function TestsAnalysisScreen() {
               </View>
               <Text style={styles.emptyTitle}>Premium Analysis Locked</Text>
               <Text style={styles.emptySubtitle}>
-                Upgrade to PrepVault Premium (₹99 one-time) to unlock complete
-                Tests Analysis, section-wise accuracy breakdowns,
-                question-by-question reviews, and bookmarks.
+                Upgrade to PrepVault Premium to unlock complete Tests Analysis,
+                section-wise accuracy breakdowns, question-by-question reviews,
+                and bookmarks.
               </Text>
               <Pressable
                 style={styles.emptyButton}
                 onPress={() => router.push("/upgrade" as any)}
               >
                 <Text style={styles.emptyButtonText}>
-                  Buy Premium to Unlock — ₹99
+                  Upgrade to Premium
                 </Text>
               </Pressable>
             </View>

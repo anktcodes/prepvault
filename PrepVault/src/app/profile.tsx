@@ -138,8 +138,8 @@ export default function ProfileScreen() {
               <View style={styles.upgradeTextContainer}>
                 <Text style={styles.upgradeTitle}>Unlock All Content</Text>
                 <Text style={styles.upgradeSubtitle}>
-                  Get lifetime access to PYQ Papers Bank, Topicwise tests, and
-                  future updates for just ₹99.
+                  Get lifetime access to PYQ Papers Bank, Topicwise tests,
+                  full-length mocks, and future updates.
                 </Text>
               </View>
               <Pressable
@@ -147,7 +147,7 @@ export default function ProfileScreen() {
                 onPress={() => router.push("/upgrade")}
               >
                 <Text style={styles.upgradeButtonText}>
-                  Upgrade to Premium — ₹99
+                  Upgrade to Premium
                 </Text>
               </Pressable>
             </View>

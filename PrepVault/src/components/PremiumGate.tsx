@@ -60,13 +60,13 @@ export default function PremiumGate({ children }: PremiumGateProps) {
           <Text style={styles.title}>Premium Content Locked</Text>
           <Text style={styles.subtitle}>
             Unlock full access to all PYQs, mock tests, and topic-wise material
-            with a single payment of ₹99.
+            with PrepVault Premium.
           </Text>
           <Pressable
             style={styles.button}
             onPress={() => router.push("/upgrade" as any)}
           >
-            <Text style={styles.buttonText}>Unlock Now — ₹99</Text>
+            <Text style={styles.buttonText}>Unlock Premium</Text>
           </Pressable>
           <Pressable style={styles.backButton} onPress={() => router.back()}>
             <Text style={styles.backButtonText}>Go Back</Text>

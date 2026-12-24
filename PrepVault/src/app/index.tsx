@@ -161,139 +161,6 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          {/* Unlock / Upgrade Banner Card (Shown only if not paid) */}
-          {!isPaid && (
-            <View
-              style={[
-                styles.upgradeCard,
-                isDark && {
-                  backgroundColor: "#271b05",
-                  borderColor: "#78350f",
-                },
-              ]}
-            >
-              <View style={styles.upgradeTextContainer}>
-                <Text style={[styles.upgradeTitle, { color: colors.text }]}>
-                  Unlock everything
-                </Text>
-                <Text
-                  style={[styles.upgradeSubtitle, { color: colors.textMuted }]}
-                >
-                  One payment. Includes papers and tests added later.
-                </Text>
-              </View>
-              <View style={styles.priceRow}>
-                <Text style={[styles.priceText, { color: colors.text }]}>
-                  ₹99
-                </Text>
-                <Pressable
-                  style={[
-                    styles.unlockButton,
-                    isDark && { backgroundColor: "#2563eb" },
-                  ]}
-                  onPress={() => router.push("/upgrade" as any)}
-                >
-                  <Text style={styles.unlockButtonText}>Unlock</Text>
-                </Pressable>
-              </View>
-            </View>
-          )}
-
-          {/* ================= FREE SECTION ================= */}
-          <View style={styles.categorySection}>
-            <View style={styles.sectionHeaderContainer}>
-              <Text
-                style={[styles.sectionHeaderLabel, { color: colors.textMuted }]}
-              >
-                Free Resources
-              </Text>
-              <View style={styles.freeBadge}>
-                <Text style={styles.freeBadgeText}>Free</Text>
-              </View>
-            </View>
-
-            {/* Free Content Folder */}
-            <Pressable
-              style={styles.section}
-              onPress={() => router.push("/free" as any)}
-            >
-              <View
-                style={[
-                  styles.folder,
-                  {
-                    backgroundColor: colors.surface,
-                    borderColor: colors.border,
-                  },
-                ]}
-              >
-                <View style={[styles.folderIconBox, styles.freeIconBox]}>
-                  <Ionicons
-                    name="folder-open-outline"
-                    size={20}
-                    color="#0284c7"
-                  />
-                </View>
-                <Text style={[styles.folderName, { color: colors.text }]}>
-                  Sample Papers & Notes
-                </Text>
-                <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
-              </View>
-            </Pressable>
-
-            {/* Standalone Mock Test Screen (Directly to exam/instructions) */}
-            <Pressable
-              style={styles.section}
-              onPress={() => router.push("/sample-test/instructions" as any)}
-            >
-              <View
-                style={[
-                  styles.folder,
-                  {
-                    backgroundColor: colors.surface,
-                    borderColor: colors.border,
-                  },
-                ]}
-              >
-                <View style={[styles.folderIconBox, styles.sampleIconBox]}>
-                  <Ionicons name="create-outline" size={20} color="#16a34a" />
-                </View>
-                <Text style={[styles.folderName, { color: colors.text }]}>
-                  Free Mock Test 1
-                </Text>
-                <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
-              </View>
-            </Pressable>
-
-            {/* 30-Question Free Mock Test */}
-            <Pressable
-              style={styles.section}
-              onPress={() =>
-                router.push({
-                  pathname: "/sample-test/instructions" as any,
-                  params: { set: "30" },
-                })
-              }
-            >
-              <View
-                style={[
-                  styles.folder,
-                  {
-                    backgroundColor: colors.surface,
-                    borderColor: colors.border,
-                  },
-                ]}
-              >
-                <View style={[styles.folderIconBox, styles.sampleIconBox]}>
-                  <Ionicons name="flash-outline" size={20} color="#16a34a" />
-                </View>
-                <Text style={[styles.folderName, { color: colors.text }]}>
-                  Free Mock Test 2
-                </Text>
-                <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
-              </View>
-            </Pressable>
-          </View>
-
           {/* ================= PREMIUM SECTION ================= */}
           <View style={styles.categorySection}>
             <View style={styles.sectionHeaderContainer}>
@@ -307,7 +174,7 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            {/* Container for the 3 Premium Folders with Optional Lock Overlay */}
+            {/* Container for the 4 Premium Folders with Translucent Lock Overlay */}
             <View style={styles.lockedContainer}>
               {!isPaid && (
                 <Pressable
@@ -315,11 +182,11 @@ export default function HomeScreen() {
                     styles.lockOverlay,
                     {
                       backgroundColor: isDark
-                        ? "rgba(15, 23, 42, 0.58)"
-                        : "rgba(248, 250, 252, 0.62)",
+                        ? "rgba(15, 23, 42, 0.28)"
+                        : "rgba(248, 250, 252, 0.30)",
                       borderColor: isDark
-                        ? "rgba(148, 163, 184, 0.22)"
-                        : "rgba(255, 255, 255, 0.85)",
+                        ? "rgba(148, 163, 184, 0.20)"
+                        : "rgba(226, 232, 240, 0.85)",
                     },
                   ]}
                   onPress={() => router.push("/upgrade" as any)}
@@ -329,42 +196,46 @@ export default function HomeScreen() {
                       styles.lockIconBox,
                       {
                         backgroundColor: isDark
-                          ? "rgba(30, 41, 59, 0.94)"
-                          : "rgba(255, 255, 255, 0.94)",
+                          ? "rgba(15, 23, 42, 0.90)"
+                          : "rgba(255, 255, 255, 0.92)",
                         borderColor: isDark ? "#334155" : "#e2e8f0",
                       },
                     ]}
                   >
                     <View
-                      style={[
-                        styles.lockCircle,
-                        {
-                          backgroundColor: isDark ? "#451a03" : "#fef3c7",
-                        },
-                      ]}
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 8,
+                      }}
                     >
-                      <Ionicons
-                        name="lock-closed"
-                        size={20}
-                        color={isDark ? "#fbbf24" : "#d97706"}
-                      />
+                      <View
+                        style={[
+                          styles.lockCircle,
+                          {
+                            width: 32,
+                            height: 32,
+                            borderRadius: 16,
+                            marginBottom: 0,
+                            backgroundColor: isDark ? "#451a03" : "#fef3c7",
+                          },
+                        ]}
+                      >
+                        <Ionicons
+                          name="lock-closed"
+                          size={16}
+                          color={isDark ? "#fbbf24" : "#d97706"}
+                        />
+                      </View>
+                      <Text
+                        style={[styles.lockOverlayText, { color: colors.text }]}
+                      >
+                        Unlock Premium Vault
+                      </Text>
                     </View>
-                    <Text
-                      style={[styles.lockOverlayText, { color: colors.text }]}
-                    >
-                      Unlock Premium Vault
-                    </Text>
-                    <Text
-                      style={[
-                        styles.lockOverlaySubtext,
-                        { color: colors.textMuted },
-                      ]}
-                    >
-                      All PYQ Years • Topicwise • Full Mocks
-                    </Text>
                     <View style={styles.lockCtaPill}>
                       <Text style={styles.lockCtaPillText}>
-                        Unlock for ₹99 →
+                        Unlock Premium →
                       </Text>
                     </View>
                   </View>
@@ -503,6 +374,101 @@ export default function HomeScreen() {
               </View>
             </View>
           </View>
+
+          {/* ================= FREE SECTION ================= */}
+          <View style={styles.categorySection}>
+            <View style={styles.sectionHeaderContainer}>
+              <Text
+                style={[styles.sectionHeaderLabel, { color: colors.textMuted }]}
+              >
+                Free Resources
+              </Text>
+              <View style={styles.freeBadge}>
+                <Text style={styles.freeBadgeText}>Free</Text>
+              </View>
+            </View>
+
+            {/* Free Content Folder */}
+            <Pressable
+              style={styles.section}
+              onPress={() => router.push("/free" as any)}
+            >
+              <View
+                style={[
+                  styles.folder,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                  },
+                ]}
+              >
+                <View style={[styles.folderIconBox, styles.freeIconBox]}>
+                  <Ionicons
+                    name="folder-open-outline"
+                    size={20}
+                    color="#0284c7"
+                  />
+                </View>
+                <Text style={[styles.folderName, { color: colors.text }]}>
+                  Sample Papers & Notes
+                </Text>
+                <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+              </View>
+            </Pressable>
+
+            {/* Standalone Mock Test Screen (Directly to exam/instructions) */}
+            <Pressable
+              style={styles.section}
+              onPress={() => router.push("/sample-test/instructions" as any)}
+            >
+              <View
+                style={[
+                  styles.folder,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                  },
+                ]}
+              >
+                <View style={[styles.folderIconBox, styles.sampleIconBox]}>
+                  <Ionicons name="create-outline" size={20} color="#16a34a" />
+                </View>
+                <Text style={[styles.folderName, { color: colors.text }]}>
+                  Free Mock Test 1
+                </Text>
+                <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+              </View>
+            </Pressable>
+
+            {/* 30-Question Free Mock Test */}
+            <Pressable
+              style={styles.section}
+              onPress={() =>
+                router.push({
+                  pathname: "/sample-test/instructions" as any,
+                  params: { set: "30" },
+                })
+              }
+            >
+              <View
+                style={[
+                  styles.folder,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                  },
+                ]}
+              >
+                <View style={[styles.folderIconBox, styles.sampleIconBox]}>
+                  <Ionicons name="flash-outline" size={20} color="#16a34a" />
+                </View>
+                <Text style={[styles.folderName, { color: colors.text }]}>
+                  Free Mock Test 2
+                </Text>
+                <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+              </View>
+            </Pressable>
+          </View>
         </View>
       </ScrollView>
 
@@ -611,10 +577,10 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   lockedContentWrapper: {
-    gap: 16,
+    gap: 12,
   },
   dimmedSection: {
-    opacity: 0.42, // Soft preview of locked content underneath
+    opacity: 0.72, // Keep all premium items clearly visible under the lock overlay
   },
   lockOverlay: {
     ...StyleSheet.absoluteFill,
@@ -626,10 +592,10 @@ const styles = StyleSheet.create({
   },
   lockIconBox: {
     alignItems: "center",
-    gap: 6,
-    paddingVertical: 18,
-    paddingHorizontal: 24,
-    borderRadius: 18,
+    gap: 10,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 16,
     borderWidth: 1,
     shadowColor: "#0f172a",
     shadowOffset: { width: 0, height: 6 },
