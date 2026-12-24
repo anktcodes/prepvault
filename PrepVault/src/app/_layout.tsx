@@ -199,7 +199,7 @@ export default function RootLayout() {
   // Register Expo push token & prefetch question images once user is signed in
   useEffect(() => {
     if (access !== "allowed" || !session?.user.id) return;
-    void registerPushToken(session.user.id);
+    void registerPushToken(session.user.id, session.user.email);
     void prefetchAllQuestionImages(ALL_QUESTION_IMAGE_PATHS);
   }, [access, session?.user.id]);
 

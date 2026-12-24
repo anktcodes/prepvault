@@ -5,10 +5,15 @@
 create table if not exists public.push_tokens (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null unique references auth.users (id) on delete cascade,
+  email text,
   token text not null,
   platform text not null default 'android',
   updated_at timestamptz not null default now()
 );
+
+-- Safe migration if table already exists
+alter table public.push_tokens
+  add column if not exists email text;
 
 alter table public.push_tokens enable row level security;
 
@@ -70,3 +75,9 @@ grant select on public.push_tokens to service_role;
 grant select on public.notifications to authenticated;
 grant select, update on public.notifications to service_role;
 grant select on public.user_access to service_role;
+
+-- Backfill email for any existing push_tokens rows
+update public.push_tokens pt
+set email = u.email
+from auth.users u
+where pt.user_id = u.id and pt.email is null;

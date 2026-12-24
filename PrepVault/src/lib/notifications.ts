@@ -14,7 +14,10 @@ Notifications.setNotificationHandler({
   }),
 });
 
-export async function registerPushToken(userId: string): Promise<string | null> {
+export async function registerPushToken(
+  userId: string,
+  email?: string | null,
+): Promise<string | null> {
   if (Platform.OS === "web" || !Device.isDevice) {
     return null;
   }
@@ -60,6 +63,7 @@ export async function registerPushToken(userId: string): Promise<string | null> 
     const { error } = await supabase.from("push_tokens").upsert(
       {
         user_id: userId,
+        email: email ?? null,
         token,
         platform: Platform.OS,
         updated_at: new Date().toISOString(),
