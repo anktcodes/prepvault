@@ -1,10 +1,13 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { usePremiumAccess } from "../../context/PremiumAccessContext";
 import { useThemedStyles } from "../../context/ThemeContext";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function SampleTestResultScreen() {
   const styles = useThemedStyles(baseStyles);
+  const { status } = usePremiumAccess();
+  const isPaid = status === "paid";
   const router = useRouter();
   const params = useLocalSearchParams<{
     set?: string;
@@ -73,14 +76,22 @@ export default function SampleTestResultScreen() {
 
           <Pressable
             style={styles.analysisButton}
-            onPress={() =>
-              router.replace({
-                pathname: "/analysis" as any,
-                params: params.attemptId ? { attemptId: params.attemptId } : {},
-              })
-            }
+            onPress={() => {
+              if (isPaid) {
+                router.replace({
+                  pathname: "/analysis" as any,
+                  params: params.attemptId
+                    ? { attemptId: params.attemptId }
+                    : {},
+                });
+              } else {
+                router.push("/upgrade" as any);
+              }
+            }}
           >
-            <Text style={styles.analysisButtonText}>View Full Analysis</Text>
+            <Text style={styles.analysisButtonText}>
+              {isPaid ? "View Full Analysis" : "🔒 Unlock Full Analysis"}
+            </Text>
           </Pressable>
 
           <Pressable

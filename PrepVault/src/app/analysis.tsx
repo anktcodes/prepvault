@@ -1,8 +1,8 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { usePremiumAccess } from "../context/PremiumAccessContext";
-import { useThemedStyles } from "../context/ThemeContext";
+import { useTheme, useThemedStyles } from "../context/ThemeContext";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Modal,
@@ -14,6 +14,13 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNav from "../components/BottomNav";
+import ZoomableQuestionImage from "../components/ZoomableQuestionImage";
+import { FREE_TEST_30_DATA } from "../constants/freeTest30Data";
+import {
+  MOCK_TESTS_BY_YEAR,
+  type MockQuestion,
+  type MockTestYear,
+} from "../constants/mockTestData";
 import {
   buildBookmarkKey,
   getBookmarks,
@@ -53,6 +60,7 @@ function formatDate(iso: string): string {
 
 export default function TestsAnalysisScreen() {
   const styles = useThemedStyles(baseStyles);
+  const { colors } = useTheme();
   const { status } = usePremiumAccess();
   const isPaid = status === "paid";
   const router = useRouter();
@@ -62,6 +70,37 @@ export default function TestsAnalysisScreen() {
     useState<MockAttemptRecord | null>(null);
   const [questionFilter, setQuestionFilter] = useState<QuestionFilter>("all");
   const [bookmarkKeys, setBookmarkKeys] = useState<Set<string>>(new Set());
+  const [expandedQuestionNum, setExpandedQuestionNum] = useState<number | null>(
+    null,
+  );
+
+  function resolveFullQuestion(
+    attempt: MockAttemptRecord,
+    questionNumber: number,
+  ): MockQuestion | null {
+    if (attempt.year === "Sample") {
+      return (
+        MOCK_TESTS_BY_YEAR["2026_B"].questions.find(
+          (mq) => mq.questionNumber === questionNumber,
+        ) ?? null
+      );
+    }
+    if (attempt.year === "Free 30") {
+      return (
+        FREE_TEST_30_DATA.questions.find(
+          (mq) => mq.questionNumber === questionNumber,
+        ) ?? null
+      );
+    }
+    if (attempt.year in MOCK_TESTS_BY_YEAR) {
+      return (
+        MOCK_TESTS_BY_YEAR[attempt.year as MockTestYear].questions.find(
+          (mq) => mq.questionNumber === questionNumber,
+        ) ?? null
+      );
+    }
+    return null;
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -74,19 +113,27 @@ export default function TestsAnalysisScreen() {
         if (!active) return;
         setAttempts(list);
         setBookmarkKeys(new Set(savedBookmarks.map((b) => b.key)));
-        if (params.attemptId) {
+        if (isPaid && params.attemptId) {
           const match = list.find((a) => a.id === params.attemptId);
           if (match) {
             setSelectedAttempt(match);
           }
+        } else if (!isPaid) {
+          setSelectedAttempt(null);
         }
       }
       load();
       return () => {
         active = false;
       };
-    }, [params.attemptId]),
+    }, [isPaid, params.attemptId]),
   );
+
+  useEffect(() => {
+    if (!isPaid && selectedAttempt !== null) {
+      setSelectedAttempt(null);
+    }
+  }, [isPaid, selectedAttempt]);
 
   async function handleToggleBookmark(
     attempt: MockAttemptRecord,
@@ -421,12 +468,15 @@ export default function TestsAnalysisScreen() {
 
       {/* Complete Attempt Analysis Modal */}
       <Modal
-        visible={selectedAttempt !== null}
+        visible={isPaid && selectedAttempt !== null}
         animationType="slide"
         onRequestClose={() => setSelectedAttempt(null)}
       >
-        {selectedAttempt && (
-          <SafeAreaView style={styles.modalContainer} edges={["top"]}>
+        {isPaid && selectedAttempt && (
+          <SafeAreaView
+            style={[styles.modalContainer, { backgroundColor: colors.headerBg }]}
+            edges={["top"]}
+          >
             <View style={styles.modalHeader}>
               <Pressable
                 onPress={() => setSelectedAttempt(null)}
@@ -585,67 +635,144 @@ export default function TestsAnalysisScreen() {
                       q.questionNumber,
                     );
                     const isBookmarked = bookmarkKeys.has(bKey);
+                    const isExpanded = expandedQuestionNum === q.questionNumber;
+                    const fullQuestion = resolveFullQuestion(
+                      selectedAttempt,
+                      q.questionNumber,
+                    );
 
                     return (
-                      <View key={q.questionNumber} style={styles.qRow}>
-                        <View style={styles.qLeft}>
-                          <Text style={styles.qNum}>
-                            Q.{q.questionNumber} • {q.section}
-                          </Text>
-                          <Text style={styles.qOptions}>
-                            Your:{" "}
-                            {q.selectedOption !== null
-                              ? (q.selectedOptionText ??
-                                OPTION_LABELS[q.selectedOption])
-                              : "None"}{" "}
-                            | Key:{" "}
-                            {q.correctOptionText ??
-                              OPTION_LABELS[q.correctOption]}
-                          </Text>
-                        </View>
-                        <View
+                      <View
+                        key={q.questionNumber}
+                        style={[
+                          styles.qRow,
+                          { flexDirection: "column", alignItems: "stretch" },
+                        ]}
+                      >
+                        <Pressable
+                          onPress={() =>
+                            setExpandedQuestionNum(
+                              isExpanded ? null : q.questionNumber,
+                            )
+                          }
                           style={{
                             flexDirection: "row",
                             alignItems: "center",
-                            gap: 8,
+                            justifyContent: "space-between",
+                            gap: 10,
                           }}
                         >
-                          <Pressable
-                            onPress={() =>
-                              handleToggleBookmark(selectedAttempt, q)
-                            }
-                            hitSlop={8}
-                            style={{ padding: 4 }}
-                            accessibilityLabel={
-                              isBookmarked
-                                ? "Remove bookmark"
-                                : "Bookmark question"
-                            }
-                          >
-                            <Ionicons
-                              name={
-                                isBookmarked ? "bookmark" : "bookmark-outline"
-                              }
-                              size={20}
-                              color={isBookmarked ? "#f59e0b" : "#94a3b8"}
-                            />
-                          </Pressable>
+                          <View style={styles.qLeft}>
+                            <Text style={styles.qNum}>
+                              Q.{q.questionNumber} • {q.section}
+                            </Text>
+                            <Text style={styles.qOptions}>
+                              Your:{" "}
+                              {q.selectedOption !== null
+                                ? (q.selectedOptionText ??
+                                  OPTION_LABELS[q.selectedOption])
+                                : "None"}{" "}
+                              | Key:{" "}
+                              {q.correctOptionText ??
+                                OPTION_LABELS[q.correctOption]}
+                            </Text>
+                            {fullQuestion && (
+                              <Text
+                                style={{
+                                  fontSize: 11,
+                                  color: "#2563eb",
+                                  fontWeight: "600",
+                                  marginTop: 2,
+                                }}
+                              >
+                                {isExpanded
+                                  ? "Tap to hide question"
+                                  : "Tap to view full question"}
+                              </Text>
+                            )}
+                          </View>
                           <View
-                            style={[
-                              styles.qBadge,
-                              { backgroundColor: statusBg },
-                            ]}
+                            style={{
+                              flexDirection: "row",
+                              alignItems: "center",
+                              gap: 8,
+                            }}
                           >
-                            <Text
+                            <Pressable
+                              onPress={() =>
+                                handleToggleBookmark(selectedAttempt, q)
+                              }
+                              hitSlop={8}
+                              style={{ padding: 4 }}
+                              accessibilityLabel={
+                                isBookmarked
+                                  ? "Remove bookmark"
+                                  : "Bookmark question"
+                              }
+                            >
+                              <Ionicons
+                                name={
+                                  isBookmarked ? "bookmark" : "bookmark-outline"
+                                }
+                                size={20}
+                                color={isBookmarked ? "#f59e0b" : "#94a3b8"}
+                              />
+                            </Pressable>
+                            <View
                               style={[
-                                styles.qBadgeText,
-                                { color: statusColor },
+                                styles.qBadge,
+                                { backgroundColor: statusBg },
                               ]}
                             >
-                              {statusText}
-                            </Text>
+                              <Text
+                                style={[
+                                  styles.qBadgeText,
+                                  { color: statusColor },
+                                ]}
+                              >
+                                {statusText}
+                              </Text>
+                            </View>
                           </View>
-                        </View>
+                        </Pressable>
+
+                        {isExpanded && fullQuestion && (
+                          <View
+                            style={{
+                              marginTop: 10,
+                              backgroundColor: "#ffffff",
+                              borderRadius: 10,
+                              borderWidth: 1,
+                              borderColor: "#e2e8f0",
+                              padding: 10,
+                              gap: 8,
+                            }}
+                          >
+                            {fullQuestion.passageImageSource && (
+                              <ZoomableQuestionImage
+                                source={fullQuestion.passageImageSource}
+                                fallbackAspectRatio={1.1}
+                              />
+                            )}
+                            {fullQuestion.questionText ? (
+                              <Text
+                                style={{
+                                  fontSize: 14,
+                                  lineHeight: 21,
+                                  color: "#1e293b",
+                                }}
+                              >
+                                {fullQuestion.questionText}
+                              </Text>
+                            ) : null}
+                            {fullQuestion.imageSource ? (
+                              <ZoomableQuestionImage
+                                source={fullQuestion.imageSource}
+                                fallbackAspectRatio={1.8}
+                              />
+                            ) : null}
+                          </View>
+                        )}
                       </View>
                     );
                   })}

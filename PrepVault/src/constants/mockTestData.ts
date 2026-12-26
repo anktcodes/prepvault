@@ -2020,15 +2020,16 @@ function buildMockTest(year: MockTestYear): MockTestConfig {
     syllabus: SHARED_SYLLABUS,
     questions: Array.from({ length: totalQuestions }, (_, i) => {
       const qNum = i + 1;
-      const section: MockQuestion["section"] = is100Q
-        ? qNum <= 25
-          ? "Reasoning"
-          : "Computer"
-        : qNum <= 25
-          ? "Maths"
-          : qNum <= 50
-            ? "Computer"
-            : "Reasoning";
+      let section: MockQuestion["section"] = "Computer";
+      if (is100Q) {
+        section = qNum <= 25 ? "Reasoning" : "Computer";
+      } else if (year === "2026_A" || year === "2026_B") {
+        section = qNum <= 20 ? "Reasoning" : qNum <= 40 ? "Maths" : "Computer";
+      } else if (year === "2025") {
+        section = qNum <= 15 ? "Reasoning" : qNum <= 35 ? "Maths" : "Computer";
+      } else if (year === "2024") {
+        section = qNum <= 15 ? "Reasoning" : qNum <= 45 ? "Maths" : "Computer";
+      }
 
       return {
         id: qNum,

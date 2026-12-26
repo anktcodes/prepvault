@@ -65,6 +65,8 @@ function RootNavigator() {
             right: 0,
             height: insets.top,
             backgroundColor: colors.headerBg,
+            zIndex: 999,
+            elevation: 999,
           }}
         />
       )}

@@ -13,6 +13,8 @@ type PremiumStatus = "loading" | "paid" | "unpaid" | "error";
 
 type PremiumContextType = {
   status: PremiumStatus;
+  isDemo: boolean;
+  demoExpiresAt: string | null;
   refreshPremiumAccess: () => Promise<PremiumStatus>;
 };
 
@@ -28,10 +30,14 @@ type Props = {
 
 export function PremiumAccessProvider({ userId, enabled, children }: Props) {
   const [status, setStatus] = useState<PremiumStatus>("loading");
+  const [isDemo, setIsDemo] = useState(false);
+  const [demoExpiresAt, setDemoExpiresAt] = useState<string | null>(null);
 
   const refreshPremiumAccess = useCallback(async (): Promise<PremiumStatus> => {
     if (!userId || !enabled) {
       setStatus("loading");
+      setIsDemo(false);
+      setDemoExpiresAt(null);
       return "loading";
     }
 
@@ -40,19 +46,32 @@ export function PremiumAccessProvider({ userId, enabled, children }: Props) {
 
       const { data, error } = await supabase
         .from("user_access")
-        .select("is_paid")
+        .select("is_paid, is_demo, demo_expires_at")
         .eq("user_id", userId)
         .maybeSingle();
 
       if (error) throw error;
 
+      const hasPaidAccess = data?.is_paid === true;
+      const hasActiveDemo =
+        data?.is_demo === true &&
+        Boolean(data?.demo_expires_at) &&
+        new Date(data.demo_expires_at).getTime() > Date.now();
+
       const nextStatus: PremiumStatus =
-        data?.is_paid === true ? "paid" : "unpaid";
+        hasPaidAccess || hasActiveDemo ? "paid" : "unpaid";
+
+      setIsDemo(!hasPaidAccess && hasActiveDemo);
+      setDemoExpiresAt(
+        !hasPaidAccess && hasActiveDemo ? (data?.demo_expires_at ?? null) : null,
+      );
       setStatus(nextStatus);
       return nextStatus;
     } catch (error) {
       console.error("Premium access check failed:", error);
       setStatus("error");
+      setIsDemo(false);
+      setDemoExpiresAt(null);
       return "error";
     }
   }, [userId, enabled]);
@@ -60,6 +79,8 @@ export function PremiumAccessProvider({ userId, enabled, children }: Props) {
   useEffect(() => {
     if (!userId || !enabled) {
       setStatus("loading");
+      setIsDemo(false);
+      setDemoExpiresAt(null);
       return;
     }
 
@@ -67,7 +88,9 @@ export function PremiumAccessProvider({ userId, enabled, children }: Props) {
   }, [userId, enabled, refreshPremiumAccess]);
 
   return (
-    <PremiumAccessContext.Provider value={{ status, refreshPremiumAccess }}>
+    <PremiumAccessContext.Provider
+      value={{ status, isDemo, demoExpiresAt, refreshPremiumAccess }}
+    >
       {children}
     </PremiumAccessContext.Provider>
   );
